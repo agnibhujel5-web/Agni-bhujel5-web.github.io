@@ -1,1078 +1,2060 @@
 <!DOCTYPE html>
-<html lang="ne">
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Himalayan Brew Cafe - Smart QR & AI Ordering</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter & Noto Sans Devanagari -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <!-- QRCode.js Library for generating real scannable QR codes -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'Noto Sans Devanagari', 'sans-serif'],
-                    },
-                    colors: {
-                        espresso: {
-                            950: '#1a0f0a',
-                            900: '#2c1810',
-                            800: '#3e2318',
-                            700: '#543123',
-                        },
-                        cream: {
-                            50: '#fdfbf7',
-                            100: '#f7f1e6',
-                            200: '#ede0cc',
-                        },
-                        amber: {
-                            500: '#d97706',
-                            600: '#b45309',
-                        }
-                    }
-                }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agni's Ember Cafe — Artisan Menu &amp; QR Table Ordering</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Playfair Display', 'Georgia', 'serif'],
+            serifmenu: ['Cormorant Garamond', 'Georgia', 'serif']
+          },
+          colors: {
+            ember: {
+              50: '#fff4ef',
+              100: '#ffe5d8',
+              200: '#ffc6ae',
+              300: '#ff9d78',
+              400: '#fa6738',
+              500: '#e84718',
+              600: '#c9330d',
+              700: '#a3250c',
+              800: '#842011',
+              900: '#6c1d13'
+            },
+            saffron: {
+              50: '#fffbeb',
+              100: '#fef3c7',
+              200: '#fde68a',
+              300: '#fcd34d',
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706'
+            },
+            tealcraft: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              200: '#99f6e4',
+              500: '#14b8a6',
+              600: '#0d9488',
+              700: '#0f766e'
+            },
+            berry: {
+              50: '#fdf2f8',
+              100: '#fce7f3',
+              200: '#fbcfe8',
+              500: '#ec4899',
+              600: '#db2777',
+              700: '#be185d'
+            },
+            parchment: {
+              50: '#fffdf9',
+              100: '#fcf6ec',
+              200: '#f5e8d3',
+              300: '#e7d2b3'
+            },
+            roast: {
+              800: '#2d1a14',
+              900: '#1e100c',
+              950: '#120806'
             }
+          }
         }
-    </script>
-    <style>
-        /* Custom subtle scrollbar and print styles */
-        body {
-            background-color: #fdfbf7;
-            color: #2c1810;
-            -webkit-tap-highlight-color: transparent;
-        }
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
-        @keyframes pulse-soft {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.03); }
-        }
-        .animate-pulse-soft {
-            animation: pulse-soft 2.5s infinite ease-in-out;
-        }
-        @media print {
-            body * {
-                visibility: hidden;
-            }
-            #qr-print-area, #qr-print-area * {
-                visibility: visible;
-            }
-            #qr-print-area {
-                position: absolute;
-                left: 0;
-                top: 0;
-                width: 100%;
-            }
-            .no-print {
-                display: none !important;
-            }
-        }
-    </style>
+      }
+    };
+  </script>
+  <style>
+    @keyframes floatGentle {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+    @keyframes pulseCartGlow {
+      0%, 100% { box-shadow: 0 12px 28px -6px rgba(201, 51, 13, 0.35); }
+      50% { box-shadow: 0 16px 34px -6px rgba(219, 39, 119, 0.4); }
+    }
+    .cafe-paper-bg {
+      background-color: #fcf6ec;
+      background-image:
+        radial-gradient(at 6% 4%, rgba(250, 103, 56, 0.14) 0px, transparent 42%),
+        radial-gradient(at 94% 8%, rgba(20, 184, 166, 0.14) 0px, transparent 40%),
+        radial-gradient(at 88% 72%, rgba(236, 72, 153, 0.11) 0px, transparent 46%),
+        radial-gradient(at 14% 86%, rgba(245, 158, 11, 0.16) 0px, transparent 44%);
+    }
+    .menu-board-hero {
+      background: linear-gradient(130deg, #1e100c 0%, #581722 42%, #b53013 78%, #dd7e12 100%);
+    }
+    .menu-card-frame {
+      box-shadow: 0 6px 22px -6px rgba(45, 26, 20, 0.09);
+    }
+    .menu-card-frame:hover {
+      box-shadow: 0 14px 30px -8px rgba(201, 51, 13, 0.18);
+    }
+    .dotted-leader {
+      border-bottom: 2px dotted rgba(163, 37, 12, 0.25);
+    }
+    .cart-glow {
+      animation: pulseCartGlow 3s ease-in-out infinite;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @media print {
+      body * { visibility: hidden; }
+      #qr-cards-grid, #qr-cards-grid * { visibility: visible; }
+      #qr-cards-grid {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+        padding: 16px;
+      }
+    }
+  </style>
 </head>
-<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-amber-500 selection:text-white">
+<body class="cafe-paper-bg text-roast-900 min-h-screen flex flex-col selection:bg-saffron-300 selection:text-roast-950">
 
-    <!-- Top Sticky Header -->
-    <header class="sticky top-0 z-40 bg-espresso-900 text-cream-50 shadow-lg border-b border-espresso-700">
-        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
-            <!-- Brand Logo -->
-            <div class="flex items-center gap-2.5">
-                <div class="w-10 h-10 rounded-xl bg-amber-500 flex items-center justify-center text-espresso-950 font-extrabold text-xl shadow-inner">
-                    ☕
-                </div>
-                <div>
-                    <h1 class="font-bold text-base sm:text-lg leading-tight tracking-tight text-cream-50">Himalayan Brew Cafe</h1>
-                    <p class="text-[11px] text-amber-300 font-medium">स्मार्ट QR मेनु र AI वेटर (Smart Ordering)</p>
-                </div>
-            </div>
-
-            <!-- Active Table Indicator & Language Toggle -->
+  <!-- ===================================================================== -->
+  <!-- 1. CUSTOMER VIEW (STRICTLY MENU + CART + LIVE ORDER TRACKER ONLY)     -->
+  <!-- ===================================================================== -->
+  <div id="customer-view" class="flex-1 flex flex-col">
+    <!-- Top Cafe Header -->
+    <header class="sticky top-0 z-30 bg-parchment-50/92 backdrop-blur-md border-b border-parchment-300/80 shadow-2xs">
+      <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+        <!-- Cafe Emblem (5 taps open Staff PIN Modal discreetly) -->
+        <button
+          id="cafe-logo-btn"
+          type="button"
+          class="flex items-center gap-3 text-left group focus:outline-none"
+          title="Agni's Ember Cafe"
+        >
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-ember-500 via-berry-500 to-saffron-500 flex items-center justify-center text-white shadow-md shadow-ember-500/25 group-hover:scale-105 transition-transform">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17 8h1a4 4 0 1 1 0 8h-1"/>
+              <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/>
+              <line x1="6" y1="2" x2="6" y2="4"/>
+              <line x1="10" y1="2" x2="10" y2="4"/>
+              <line x1="14" y1="2" x2="14" y2="4"/>
+            </svg>
+          </div>
+          <div>
             <div class="flex items-center gap-2">
-                <div class="bg-espresso-800 border border-espresso-700 px-3 py-1.5 rounded-xl flex items-center gap-2">
-                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-                    <span class="text-xs text-cream-200">टेबल / Table:</span>
-                    <select id="table-selector" onchange="switchTable(this.value)" class="bg-amber-500 text-espresso-950 font-bold text-xs sm:text-sm px-2 py-0.5 rounded-lg focus:outline-none cursor-pointer">
-                        <option value="1">Table 1 (टेबल १)</option>
-                        <option value="2">Table 2 (टेबल २)</option>
-                        <option value="3">Table 3 (टेबल ३)</option>
-                        <option value="4">Table 4 (टेबल ४)</option>
-                        <option value="5">Table 5 (टेबल ५)</option>
-                    </select>
-                </div>
+              <span class="font-display font-bold text-lg sm:text-xl tracking-tight bg-gradient-to-r from-roast-900 via-ember-700 to-berry-700 bg-clip-text text-transparent">
+                Agni's Ember Cafe
+              </span>
+              <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-saffron-100 text-amber-900 border border-saffron-300">
+                Est. 2025 • Roastery &amp; Kitchen
+              </span>
             </div>
-        </div>
+            <p class="text-xs text-roast-800/75 font-medium">
+              Artisan Coffee • Himalayan Tea • Handcrafted Bites
+            </p>
+          </div>
+        </button>
 
-        <!-- Navigation Tabs (Customer Menu | QR Codes | Kitchen Dashboard) -->
-        <nav class="bg-espresso-950/60 border-t border-espresso-800">
-            <div class="max-w-6xl mx-auto px-2 flex justify-around sm:justify-start sm:gap-4">
-                <button onclick="switchTab('menu')" id="tab-menu" class="tab-btn flex-1 sm:flex-none py-2.5 px-4 text-xs sm:text-sm font-semibold border-b-2 border-amber-500 text-amber-400 flex items-center justify-center gap-1.5 transition">
-                    <span>🍽️</span> <span>मेनु / Order</span>
-                </button>
-                <button onclick="switchTab('qr')" id="tab-qr" class="tab-btn flex-1 sm:flex-none py-2.5 px-4 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-cream-200 hover:text-white flex items-center justify-center gap-1.5 transition">
-                    <span>📱</span> <span>Table QRs (५ टेबल)</span>
-                </button>
-                <button onclick="switchTab('kitchen')" id="tab-kitchen" class="tab-btn flex-1 sm:flex-none py-2.5 px-4 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-cream-200 hover:text-white flex items-center justify-center gap-1.5 transition relative">
-                    <span>👨‍🍳</span> <span>Kitchen / बिल</span>
-                    <span id="kitchen-badge" class="hidden bg-rose-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">0</span>
-                </button>
-            </div>
-        </nav>
+        <!-- Active Table Pill -->
+        <div class="flex items-center gap-2">
+          <div id="customer-table-badge" class="px-3.5 py-1.5 rounded-full bg-gradient-to-r from-tealcraft-600 to-emerald-600 text-white text-xs sm:text-sm font-bold shadow-sm shadow-tealcraft-600/25 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-saffron-300 animate-pulse"></span>
+            <span id="table-badge-label">Table 1</span>
+          </div>
+        </div>
+      </div>
     </header>
 
-    <!-- Custom Notification Toast -->
-    <div id="toast-container" class="fixed top-28 right-4 left-4 sm:left-auto sm:w-80 z-50 pointer-events-none flex flex-col gap-2"></div>
-
-    <!-- MAIN CONTENT AREA -->
-    <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-5 pb-28">
-
-        <!-- ==================== TAB 1: CUSTOMER MENU & ORDERING ==================== -->
-        <section id="view-menu" class="space-y-5">
-            <!-- Welcome Banner for Active Table -->
-            <div class="bg-gradient-to-r from-espresso-900 to-espresso-800 text-cream-50 rounded-2xl p-4 sm:p-5 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-espresso-700">
-                <div>
-                    <div class="inline-flex items-center gap-1.5 bg-amber-500/20 text-amber-300 text-xs font-semibold px-2.5 py-1 rounded-full mb-1.5 border border-amber-500/30">
-                        <span>📍 स्क्यान गरिएको स्थान:</span>
-                        <span id="banner-table-label" class="font-bold text-amber-400">Table 1 (टेबल १)</span>
-                    </div>
-                    <h2 class="text-lg sm:text-xl font-bold">नमस्ते! आज के खान मन छ?</h2>
-                    <p class="text-xs sm:text-sm text-cream-200 mt-0.5">तलको मेनुबाट छान्नुहोस् वा दायाँ तलको <span class="text-amber-400 font-semibold">AI वेटर</span> लाई सिधै अर्डर भन्नुहोस्।</p>
-                </div>
-                <button onclick="toggleAIChat(true)" class="bg-amber-500 hover:bg-amber-600 text-espresso-950 font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow flex items-center justify-center gap-2 transition shrink-0">
-                    <span>🤖</span>
-                    <span>AI वेटरसँग कुरा गर्नुहोस्</span>
-                </button>
+    <!-- Authentic Cafe Menu Card Cover Banner -->
+    <section class="max-w-5xl w-full mx-auto px-4 pt-5">
+      <div class="menu-board-hero rounded-3xl p-5 sm:p-8 text-white relative overflow-hidden shadow-xl border-2 border-saffron-300/30">
+        <!-- Decorative inner double menu border -->
+        <div class="border border-saffron-200/25 rounded-2xl p-4 sm:p-6 relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div class="max-w-xl space-y-2.5">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/12 backdrop-blur-xs text-saffron-200 text-xs font-semibold border border-saffron-200/25">
+              <span>✦</span>
+              <span id="hero-table-subtitle">Table 1 Menu Card • टेबल १ को विशेष मेन्यु</span>
             </div>
-
-            <!-- Category Filter Pills -->
-            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="category-filters">
-                <button onclick="filterCategory('All')" class="cat-pill active bg-espresso-900 text-cream-50 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap shadow-sm transition">सबै (All)</button>
-                <button onclick="filterCategory('Hot Drinks')" class="cat-pill bg-cream-100 hover:bg-cream-200 text-espresso-900 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition">☕ चिया र कफी (Hot)</button>
-                <button onclick="filterCategory('Snacks')" class="cat-pill bg-cream-100 hover:bg-cream-200 text-espresso-900 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition">🥟 खाजा (Momo & Snacks)</button>
-                <button onclick="filterCategory('Cold & Bakery')" class="cat-pill bg-cream-100 hover:bg-cream-200 text-espresso-900 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition">🥤 चिसो र केक (Cold & Pastry)</button>
+            <h1 class="font-display text-2xl sm:text-4xl font-bold leading-tight tracking-tight">
+              Slow-Roasted Embers &amp; <span class="italic text-saffron-300">Handcrafted Cafe Fare</span>
+            </h1>
+            <p class="text-xs sm:text-sm text-amber-50/90 leading-relaxed">
+              Every cup is brewed to order and every plate is prepared fresh in Agni's kitchen. Tap any dish below to customize your table order.
+            </p>
+            <div class="flex flex-wrap items-center gap-3 pt-1 text-[11px] font-semibold text-saffron-200/95">
+              <span class="px-2.5 py-1 rounded-lg bg-white/10">☕ Single-Origin Espresso</span>
+              <span class="px-2.5 py-1 rounded-lg bg-white/10">🌿 Ilam Orthodox Tea</span>
+              <span class="px-2.5 py-1 rounded-lg bg-white/10">🥟 House-Crafted Plates</span>
             </div>
+          </div>
 
-            <!-- Menu Grid -->
-            <div id="menu-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                <!-- Menu cards injected dynamically via JS -->
+          <!-- Featured Dish Preview Collage on Menu Cover -->
+          <div class="hidden sm:grid grid-cols-2 gap-2.5 shrink-0 w-56">
+            <div class="rounded-2xl overflow-hidden border-2 border-saffron-300/40 shadow-md h-24 relative">
+              <img
+                src="https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=400&q=80"
+                alt="Signature Latte Art"
+                class="w-full h-full object-cover"
+              />
+              <span class="absolute bottom-1 left-1.5 text-[10px] font-bold bg-roast-950/75 text-saffron-200 px-1.5 py-0.5 rounded">Ember Latte</span>
             </div>
-        </section>
-
-        <!-- ==================== TAB 2: 5 TABLES QR CODE GENERATOR & SIMULATOR ==================== -->
-        <section id="view-qr" class="hidden space-y-5">
-            <div class="bg-cream-100 border border-cream-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div>
-                    <h2 class="text-lg sm:text-xl font-bold text-espresso-900">टेबल १ देखि ५ सम्मका युनिक QR कोडहरू</h2>
-                    <p class="text-xs sm:text-sm text-espresso-700 mt-1">प्रत्येक टेबलमा आ-आफ्नै नम्बर जोडिएको QR कोड छ। ग्राहकले जुन टेबलको QR स्क्यान गर्छन्, अर्डर सिधै त्यही टेबल नम्बरबाट किचेनमा जान्छ।</p>
-                </div>
-                <button onclick="window.print()" class="no-print bg-espresso-900 hover:bg-espresso-800 text-cream-50 font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow flex items-center justify-center gap-2 transition shrink-0">
-                    <span>🖨️</span>
-                    <span>सबै QR प्रिन्ट गर्नुहोस् (Print)</span>
-                </button>
+            <div class="rounded-2xl overflow-hidden border-2 border-tealcraft-300/40 shadow-md h-24 relative mt-3">
+              <img
+                src="https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?auto=format&fit=crop&w=400&q=80"
+                alt="Steamed Momo Platter"
+                class="w-full h-full object-cover"
+              />
+              <span class="absolute bottom-1 left-1.5 text-[10px] font-bold bg-roast-950/75 text-tealcraft-200 px-1.5 py-0.5 rounded">Juicy Momo</span>
             </div>
+          </div>
+        </div>
 
-            <!-- 5 Tables QR Cards Grid -->
-            <div id="qr-print-area" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-                <!-- Generated via JS for Tables 1 to 5 -->
-            </div>
-        </section>
+        <div class="w-56 h-56 rounded-full bg-saffron-400/20 blur-3xl absolute -right-12 -bottom-16 pointer-events-none"></div>
+        <div class="w-44 h-44 rounded-full bg-tealcraft-400/20 blur-3xl absolute right-40 -top-12 pointer-events-none"></div>
+      </div>
+    </section>
 
-        <!-- ==================== TAB 3: LIVE KITCHEN & OWNER DASHBOARD ==================== -->
-        <section id="view-kitchen" class="hidden space-y-5">
-            <div class="bg-espresso-900 text-cream-50 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div>
-                    <h2 class="text-lg sm:text-xl font-bold flex items-center gap-2">
-                        <span>👨‍🍳</span>
-                        <span>किचेन र टेबल बिल व्यवस्थापन (Live Orders)</span>
-                    </h2>
-                    <p class="text-xs sm:text-sm text-cream-200 mt-0.5">ग्राहकले QR स्क्यान गरी पठाएका सबै अर्डरहरू टेबल अनुसार यहाँ देखिन्छन्।</p>
-                </div>
-                <div class="flex items-center gap-3 bg-espresso-800 px-4 py-2.5 rounded-xl border border-espresso-700">
-                    <div>
-                        <p class="text-[11px] text-cream-200">कुल आम्दानी (Total Sales)</p>
-                        <p id="total-sales-amount" class="text-lg font-extrabold text-amber-400">रु. 0</p>
-                    </div>
-                </div>
-            </div>
+    <!-- Live Table Order Status Strip (Shows when customer has placed orders at this table) -->
+    <section id="customer-active-orders-section" class="hidden max-w-5xl w-full mx-auto px-4 pt-4">
+      <div class="bg-white/95 rounded-2xl p-4 border border-tealcraft-300/80 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-tealcraft-100 text-tealcraft-700 flex items-center justify-center font-bold text-base shrink-0">
+            🔔
+          </div>
+          <div>
+            <p class="text-xs font-extrabold uppercase tracking-wider text-tealcraft-700">Live Kitchen Tracker • तपाईंको अर्डर स्थिति</p>
+            <p id="customer-live-order-summary" class="text-xs sm:text-sm font-semibold text-roast-900 mt-0.5"></p>
+          </div>
+        </div>
+        <span id="customer-live-order-pill" class="self-start sm:self-auto px-3 py-1 rounded-full text-xs font-extrabold bg-saffron-100 text-amber-900 border border-saffron-300">
+          Preparing
+        </span>
+      </div>
+    </section>
 
-            <!-- Table-by-Table Order Overview -->
-            <div id="kitchen-tables-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                <!-- Populated dynamically via JS -->
-            </div>
-        </section>
+    <!-- Search, Dietary Quick Filter & Category Menu Tabs -->
+    <section class="max-w-5xl w-full mx-auto px-4 pt-5 pb-2 space-y-3">
+      <div class="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center justify-between">
+        <div class="relative flex-1">
+          <svg class="w-4 h-4 text-ember-600 absolute left-3.5 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+          </svg>
+          <input
+            id="menu-search-input"
+            type="text"
+            placeholder="Search espresso, masala chiya, momo, burger, cheesecake..."
+            class="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-parchment-50 border border-parchment-300 text-sm text-roast-900 placeholder:text-roast-800/45 shadow-2xs focus:outline-none focus:ring-2 focus:ring-ember-500/40 focus:border-ember-400"
+          />
+        </div>
 
+        <button
+          id="veg-only-toggle"
+          type="button"
+          class="px-3.5 py-2.5 rounded-2xl bg-parchment-50 border border-parchment-300 text-xs font-bold text-roast-900 hover:bg-tealcraft-50 transition-colors flex items-center justify-center gap-2 shrink-0"
+        >
+          <span class="w-3 h-3 rounded-xs border border-emerald-600 flex items-center justify-center">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+          </span>
+          <span id="veg-toggle-label">Veg Friendly Only: OFF</span>
+        </button>
+      </div>
+
+      <!-- Category Pills -->
+      <div id="category-tabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+    </section>
+
+    <!-- Authentic Printed-Style Cafe Menu Sections & Photo Dish Cards -->
+    <main class="max-w-5xl w-full mx-auto px-4 pt-2 pb-32 flex-1">
+      <div id="menu-sections-container" class="space-y-8"></div>
+
+      <!-- Empty Menu State -->
+      <div id="menu-empty-state" class="hidden text-center py-14 px-4 bg-parchment-50 rounded-3xl border border-parchment-300 shadow-2xs mt-4">
+        <p class="font-display text-xl font-bold text-roast-900">No dishes match your filter</p>
+        <p class="text-sm text-roast-800/65 mt-1">Try another keyword or show all cafe menu items.</p>
+        <button
+          id="reset-menu-filter-btn"
+          type="button"
+          class="mt-4 px-5 py-2.5 rounded-xl bg-gradient-to-r from-ember-600 to-berry-600 text-white text-sm font-bold hover:opacity-95 transition-opacity"
+        >
+          Show Full Cafe Menu
+        </button>
+      </div>
     </main>
 
-    <!-- BOTTOM STICKY CART BAR (For Active Table) -->
-    <div id="bottom-cart-bar" class="fixed bottom-0 left-0 right-0 z-30 bg-espresso-900 text-cream-50 border-t border-espresso-700 px-4 py-3 shadow-2xl transition-transform duration-300">
-        <div class="max-w-6xl mx-auto flex items-center justify-between gap-3">
-            <div onclick="openCartModal()" class="flex items-center gap-3 cursor-pointer">
-                <div class="relative bg-amber-500 text-espresso-950 w-11 h-11 rounded-xl flex items-center justify-center font-bold text-lg shadow">
-                    🛒
-                    <span id="cart-count-badge" class="absolute -top-1.5 -right-1.5 bg-rose-600 text-white text-xs font-extrabold w-5 h-5 rounded-full flex items-center justify-center">0</span>
-                </div>
-                <div>
-                    <p class="text-xs text-amber-300 font-semibold" id="cart-bar-table">Table 1 को अर्डर</p>
-                    <p class="text-sm sm:text-base font-extrabold" id="cart-bar-total">जम्मा: रु. 0</p>
-                </div>
-            </div>
+    <!-- Cafe Menu Footer with Discreet Staff Portal Link -->
+    <footer class="max-w-5xl w-full mx-auto px-4 pb-24 pt-4 border-t border-parchment-300/80 text-center text-xs text-roast-800/65 flex flex-wrap items-center justify-between gap-2">
+      <span>Agni's Ember Cafe • All prices in NPR (Inclusive of smiles &amp; table service)</span>
+      <button
+        id="footer-staff-link"
+        type="button"
+        class="underline decoration-ember-400/60 hover:text-ember-700 transition-colors"
+      >
+        Staff Portal
+      </button>
+    </footer>
+
+    <!-- Floating Cart Summary Bar -->
+    <div id="floating-cart-bar" class="hidden fixed bottom-4 inset-x-0 z-30 px-4">
+      <div class="max-w-3xl mx-auto bg-gradient-to-r from-roast-950 via-[#421422] to-ember-900 text-white rounded-2xl cart-glow px-4 py-3 flex items-center justify-between gap-3 border border-saffron-400/35">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-saffron-400 to-ember-500 text-roast-950 font-extrabold flex items-center justify-center text-sm shadow-xs" id="cart-count-badge">
+            0
+          </div>
+          <div>
+            <p class="text-xs text-saffron-200 font-semibold" id="cart-table-caption">Table 1 Order</p>
+            <p class="text-sm sm:text-base font-bold text-white" id="cart-total-display">Rs. 0</p>
+          </div>
+        </div>
+        <button
+          id="open-cart-drawer-btn"
+          type="button"
+          class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-saffron-400 via-amber-400 to-ember-400 hover:brightness-105 text-roast-950 text-xs sm:text-sm font-extrabold transition-all shadow-sm"
+        >
+          Review Tray &amp; Order →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 2. CUSTOMER ORDER TRAY DRAWER                                         -->
+  <!-- ===================================================================== -->
+  <div id="cart-drawer-backdrop" class="hidden fixed inset-0 z-40 bg-roast-950/60 backdrop-blur-xs flex justify-end">
+    <div id="cart-drawer-panel" class="w-full max-w-md bg-parchment-50 h-full shadow-2xl flex flex-col justify-between border-l border-parchment-300">
+      <div class="p-5 border-b border-parchment-300 flex items-center justify-between bg-gradient-to-r from-ember-50 via-saffron-50 to-tealcraft-50">
+        <div>
+          <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-tealcraft-600 text-white mb-1" id="drawer-table-pill">Table 1</span>
+          <h2 class="font-display text-xl font-bold text-roast-900">Your Table Tray</h2>
+        </div>
+        <button
+          id="close-cart-drawer-btn"
+          type="button"
+          class="w-9 h-9 rounded-xl bg-white hover:bg-ember-50 border border-parchment-300 flex items-center justify-center text-roast-900 font-bold"
+          aria-label="Close order tray"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div id="cart-items-container" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
+
+      <div class="p-5 border-t border-parchment-300 bg-white space-y-4">
+        <div>
+          <label for="order-note-input" class="block text-xs font-bold text-roast-800 mb-1.5">
+            Chef / Barista Note (Optional • विशेष अनुरोध)
+          </label>
+          <input
+            id="order-note-input"
+            type="text"
+            placeholder="e.g., Extra hot, less sugar, spicy achar on side..."
+            class="w-full px-3.5 py-2.5 rounded-xl bg-parchment-50 border border-parchment-300 text-sm text-roast-900 focus:outline-none focus:ring-2 focus:ring-ember-500/40"
+          />
+        </div>
+
+        <div class="space-y-1.5 text-sm">
+          <div class="flex justify-between text-roast-800/75">
+            <span>Items Subtotal</span>
+            <span id="drawer-subtotal">Rs. 0</span>
+          </div>
+          <div class="flex justify-between text-roast-800/75">
+            <span>Table Service</span>
+            <span class="text-tealcraft-700 font-bold">Complimentary</span>
+          </div>
+          <div class="flex justify-between text-base font-extrabold text-roast-900 pt-2 border-t border-dashed border-parchment-300">
+            <span>Total Payable</span>
+            <span id="drawer-total" class="text-ember-600">Rs. 0</span>
+          </div>
+        </div>
+
+        <button
+          id="place-order-btn"
+          type="button"
+          class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-ember-600 via-berry-600 to-saffron-500 hover:brightness-105 text-white font-bold text-sm shadow-lg shadow-ember-600/25 transition-all"
+        >
+          Send Order to Kitchen • अर्डर पठाउनुहोस्
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 3. ORDER CONFIRMATION MODAL                                           -->
+  <!-- ===================================================================== -->
+  <div id="order-confirmation-modal" class="hidden fixed inset-0 z-50 bg-roast-950/65 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-parchment-50 rounded-3xl max-w-md w-full p-6 shadow-2xl border border-tealcraft-300 text-center space-y-4">
+      <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-tealcraft-400 to-emerald-600 text-white mx-auto flex items-center justify-center text-2xl font-bold shadow-md shadow-tealcraft-500/30">
+        ✓
+      </div>
+      <div class="space-y-1">
+        <span class="inline-block px-3 py-0.5 rounded-full text-xs font-bold bg-saffron-100 text-amber-900 border border-saffron-300" id="confirmed-order-badge">Order #ORD-101 • Table 1</span>
+        <h3 class="font-display text-2xl font-bold text-roast-900">Order Sent to Kitchen!</h3>
+        <p class="text-sm text-roast-800/75">
+          तपाईंको अर्डर किचनमा पठाइएको छ। Sit back and enjoy the aroma while we craft your order.
+        </p>
+      </div>
+      <div id="confirmed-order-summary" class="bg-white rounded-2xl p-4 text-left text-xs space-y-1.5 border border-parchment-300"></div>
+      <button
+        id="close-confirmation-btn"
+        type="button"
+        class="w-full py-3 rounded-2xl bg-gradient-to-r from-tealcraft-600 to-emerald-600 hover:brightness-105 text-white font-bold text-sm transition-all"
+      >
+        Back to Cafe Menu
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 4. HIDDEN STAFF PIN MODAL                                             -->
+  <!-- ===================================================================== -->
+  <div id="pin-modal" class="hidden fixed inset-0 z-50 bg-roast-950/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-parchment-50 rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-ember-200 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-berry-100 text-berry-700 mb-1">Staff Only</span>
+          <h3 class="font-display text-xl font-bold text-roast-900">Kitchen &amp; QR Access</h3>
+          <p class="text-xs text-roast-800/65 mt-0.5">Enter 4-digit staff PIN (Demo PIN: 1234)</p>
+        </div>
+        <button
+          id="close-pin-modal-btn"
+          type="button"
+          class="w-8 h-8 rounded-xl bg-white hover:bg-amber-100 border border-parchment-300 text-roast-900 font-bold"
+        >
+          ✕
+        </button>
+      </div>
+
+      <form id="pin-form" class="space-y-3">
+        <input
+          id="staff-pin-input"
+          type="password"
+          inputmode="numeric"
+          maxlength="4"
+          placeholder="••••"
+          autocomplete="off"
+          class="w-full text-center tracking-[0.6em] text-2xl font-extrabold py-3 rounded-2xl bg-white border border-parchment-300 text-roast-900 focus:outline-none focus:ring-2 focus:ring-ember-500"
+        />
+        <p id="pin-error-msg" class="hidden text-xs font-semibold text-berry-600 text-center">
+          Incorrect PIN. Try 1234 for demo access.
+        </p>
+        <button
+          type="submit"
+          class="w-full py-3 rounded-2xl bg-gradient-to-r from-ember-600 via-berry-600 to-saffron-500 hover:brightness-105 text-white font-bold text-sm shadow-md transition-all"
+        >
+          Unlock Kitchen Hub
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 5. STAFF-ONLY KITCHEN DASHBOARD, VOICE ANNOUNCER & TABLE 1–5 QR HUB   -->
+  <!-- ===================================================================== -->
+  <div id="kitchen-view" class="hidden flex-1 flex flex-col bg-parchment-100">
+    <!-- Kitchen Top Bar -->
+    <header class="bg-gradient-to-r from-roast-950 via-[#3b1524] to-[#123836] text-white sticky top-0 z-30 shadow-lg border-b border-white/10">
+      <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-saffron-400 via-ember-500 to-berry-500 text-roast-950 font-extrabold flex items-center justify-center shadow-sm">
+            🍳
+          </div>
+          <div>
             <div class="flex items-center gap-2">
-                <button onclick="openCartModal()" class="bg-amber-500 hover:bg-amber-600 text-espresso-950 font-bold text-xs sm:text-sm px-4 sm:px-6 py-3 rounded-xl shadow-lg transition flex items-center gap-1.5">
-                    <span>अर्डर हेर्नुहोस् / पठाउनुहोस्</span>
-                    <span>→</span>
-                </button>
+              <span class="font-display font-bold text-lg">Agni's Kitchen &amp; QR Hub</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-tealcraft-400/20 text-tealcraft-200 border border-tealcraft-300/30 uppercase tracking-wider">
+                Staff Only
+              </span>
             </div>
-        </div>
-    </div>
-
-    <!-- CART & CHECKOUT MODAL -->
-    <div id="cart-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-        <div class="bg-cream-50 w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[88vh]">
-            <!-- Modal Header -->
-            <div class="bg-espresso-900 text-cream-50 px-5 py-4 flex items-center justify-between">
-                <div>
-                    <h3 class="font-bold text-lg" id="modal-table-title">Table 1 - तपाईंको अर्डर लिस्ट</h3>
-                    <p class="text-xs text-amber-300">अर्डर कन्फर्म गरेपछि सिधै किचेनमा जानेछ</p>
-                </div>
-                <button onclick="closeCartModal()" class="w-9 h-9 rounded-xl bg-espresso-800 text-cream-200 hover:text-white flex items-center justify-center font-bold">✕</button>
-            </div>
-
-            <!-- Cart Items List -->
-            <div id="cart-items-container" class="p-5 overflow-y-auto flex-1 space-y-3">
-                <!-- Injected via JS -->
-            </div>
-
-            <!-- Special Note & Submit -->
-            <div class="p-5 bg-cream-100 border-t border-cream-200 space-y-3">
-                <div>
-                    <label class="block text-xs font-semibold text-espresso-800 mb-1">विशेष अनुरोध (Optional Note - जस्तै: चिनी कम, पिरो अलि कम)</label>
-                    <input type="text" id="order-note-input" placeholder="यहाँ लेख्नुहोस्..." class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-cream-200 text-sm focus:outline-none focus:border-amber-500">
-                </div>
-                <div class="flex items-center justify-between text-base font-extrabold text-espresso-900 pt-1">
-                    <span>कुल जम्मा रकम (Total):</span>
-                    <span id="modal-total-price" class="text-amber-600 text-lg">रु. 0</span>
-                </div>
-                <button onclick="placeOrder()" id="place-order-btn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 rounded-xl shadow-lg transition flex items-center justify-center gap-2 text-sm sm:text-base">
-                    <span>✅</span>
-                    <span>किचेनमा अर्डर पठाउनुहोस् (Confirm Order)</span>
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- FLOATING AI CAFE WAITER WIDGET -->
-    <div id="ai-chat-window" class="fixed bottom-20 right-4 left-4 sm:left-auto sm:w-96 z-40 hidden bg-cream-50 rounded-3xl shadow-2xl border border-espresso-800/20 overflow-hidden flex flex-col max-h-[75vh]">
-        <!-- AI Header -->
-        <div class="bg-espresso-900 text-cream-50 px-4 py-3.5 flex items-center justify-between">
-            <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-full bg-amber-500 text-espresso-950 flex items-center justify-center font-bold text-lg">🤖</div>
-                <div>
-                    <h4 class="font-bold text-sm leading-tight">Himalayan AI वेटर</h4>
-                    <p class="text-[11px] text-emerald-400 font-medium" id="ai-table-context">Online • Table 1 मा सेवा दिँदै</p>
-                </div>
-            </div>
-            <button onclick="toggleAIChat(false)" class="w-8 h-8 rounded-xl bg-espresso-800 text-cream-200 hover:text-white flex items-center justify-center text-sm font-bold">✕</button>
+            <p class="text-xs text-amber-100/75">Live table orders, Nepali + English voice announcer &amp; Table 1–5 QR codes</p>
+          </div>
         </div>
 
-        <!-- Chat Messages Area -->
-        <div id="ai-messages" class="p-4 overflow-y-auto flex-1 space-y-3 bg-cream-50 text-sm min-h-[260px]">
-            <div class="bg-cream-100 border border-cream-200 text-espresso-900 p-3 rounded-2xl rounded-tl-none shadow-sm">
-                नमस्ते! म <b>Himalayan Brew Cafe</b> को AI असिस्टेन्ट हुँ। ☕<br><br>
-                तपाईं मलाई मेनुको बारेमा सोध्न सक्नुहुन्छ वा सिधै अर्डर गर्न सक्नुहुन्छ। जस्तै:
-                <ul class="list-disc ml-4 mt-1 text-xs text-espresso-700 space-y-0.5">
-                    <li><i>"2 black coffee र 1 plate momo अर्डर गर"</i></li>
-                    <li><i>"पिरो कम भएको के छ?"</i></li>
-                    <li><i>"Table 3 को लागि 2 milk tea थप"</i></li>
-                </ul>
-            </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            id="audio-unlock-btn"
+            type="button"
+            class="px-3 py-2 rounded-xl bg-gradient-to-r from-tealcraft-500 to-emerald-500 hover:brightness-105 text-xs font-bold text-roast-950 shadow-xs transition-all"
+            title="Enable voice & chime sound in browser"
+          >
+            🔊 Enable Voice
+          </button>
+          <button
+            id="voice-test-btn"
+            type="button"
+            class="px-3 py-2 rounded-xl bg-saffron-400/20 hover:bg-saffron-400/30 border border-saffron-300/40 text-xs font-semibold text-saffron-200 transition-colors"
+            title="Test Nepali + English order voice announcement"
+          >
+            🗣️ Test Voice
+          </button>
+          <button
+            id="chime-toggle-btn"
+            type="button"
+            class="px-3 py-2 rounded-xl bg-berry-500/25 hover:bg-berry-500/35 border border-berry-300/35 text-xs font-semibold text-berry-100 transition-colors"
+            title="Toggle notification chime"
+          >
+            🔔 Chime: ON
+          </button>
+          <button
+            id="add-sample-order-btn"
+            type="button"
+            class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-amber-100 transition-colors"
+          >
+            + Simulate Order
+          </button>
+          <button
+            id="reset-demo-orders-btn"
+            type="button"
+            class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-amber-100 transition-colors"
+          >
+            Reset Demo
+          </button>
+          <button
+            id="exit-kitchen-btn"
+            type="button"
+            class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-ember-500 to-berry-600 hover:brightness-105 text-xs font-bold text-white shadow-xs transition-all"
+          >
+            Exit to Menu
+          </button>
+        </div>
+      </div>
+
+      <!-- Kitchen Sub-Navigation Tabs -->
+      <div class="max-w-6xl mx-auto px-4 flex gap-2 border-t border-white/10 pt-2">
+        <button
+          id="tab-live-orders"
+          type="button"
+          class="px-4 py-2 rounded-t-xl text-xs sm:text-sm font-bold bg-parchment-100 text-roast-900 shadow-2xs"
+        >
+          Live Orders
+        </button>
+        <button
+          id="tab-table-qrs"
+          type="button"
+          class="px-4 py-2 rounded-t-xl text-xs sm:text-sm font-semibold text-amber-100/80 hover:text-white hover:bg-white/10 transition-colors"
+        >
+          Table 1–5 QR Codes
+        </button>
+      </div>
+    </header>
+
+    <!-- Kitchen Body -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
+      <!-- Panel 1: Live Orders -->
+      <div id="kitchen-orders-panel" class="space-y-5">
+        <!-- Live Sync & Voice Status Strip -->
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-white px-4 py-3 rounded-2xl border border-parchment-300 shadow-xs text-xs">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span id="sync-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-tealcraft-100 text-tealcraft-800 font-bold">
+              <span class="w-2 h-2 rounded-full bg-tealcraft-500"></span>
+              Live Sync Ready
+            </span>
+            <span id="voice-status-text" class="text-roast-800/80 font-medium">
+              Voice Announcer: Ready (Tap "Enable Voice" for guaranteed autoplay)
+            </span>
+          </div>
+          <div class="flex items-center gap-2">
+            <label for="voice-lang-mode" class="text-roast-800/75 font-semibold">Voice Language:</label>
+            <select
+              id="voice-lang-mode"
+              class="px-2.5 py-1 rounded-lg bg-parchment-50 border border-parchment-300 text-roast-900 font-bold focus:outline-none focus:ring-2 focus:ring-ember-500/40"
+            >
+              <option value="bilingual">Nepali + English</option>
+              <option value="ne">Nepali Only (नेपाली)</option>
+              <option value="en">English Only</option>
+            </select>
+          </div>
         </div>
 
-        <!-- Quick Suggestion Chips -->
-        <div class="px-3 py-2 bg-cream-100 border-t border-cream-200 flex gap-1.5 overflow-x-auto no-scrollbar">
-            <button onclick="sendQuickAI('आजको स्पेशल के छ?')" class="bg-white border border-cream-200 hover:border-amber-500 text-espresso-900 text-[11px] font-medium px-2.5 py-1 rounded-full whitespace-nowrap transition">🌟 आजको स्पेशल</button>
-            <button onclick="sendQuickAI('1 Cappuccino र 1 Chicken Momo अर्डर गर')" class="bg-white border border-cream-200 hover:border-amber-500 text-espresso-900 text-[11px] font-medium px-2.5 py-1 rounded-full whitespace-nowrap transition">⚡ छिटो अर्डर</button>
-            <button onclick="sendQuickAI('चिसो पेय पदार्थ के-के छन्?')" class="bg-white border border-cream-200 hover:border-amber-500 text-espresso-900 text-[11px] font-medium px-2.5 py-1 rounded-full whitespace-nowrap transition">🥤 चिसो मेनु</button>
+        <!-- Table Filter Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-parchment-300 shadow-xs">
+          <div class="flex flex-wrap items-center gap-1.5" id="kitchen-table-filters"></div>
+          <button
+            id="clear-completed-btn"
+            type="button"
+            class="px-3.5 py-2 rounded-xl bg-berry-50 hover:bg-berry-100 border border-berry-200 text-xs font-bold text-berry-700 transition-colors"
+          >
+            Clear Served Orders
+          </button>
         </div>
 
-        <!-- Input Form -->
-        <form onsubmit="handleAIChatSubmit(event)" class="p-3 bg-white border-t border-cream-200 flex items-center gap-2">
-            <input type="text" id="ai-input" placeholder="नेपाली वा English मा लेख्नुहोस्..." class="flex-1 bg-cream-50 border border-cream-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-amber-500" required>
-            <button type="submit" id="ai-send-btn" class="bg-espresso-900 hover:bg-amber-600 text-white p-2.5 rounded-xl transition font-bold px-4 text-sm">
-                पठाउनुहोस्
-            </button>
-        </form>
-    </div>
+        <!-- Orders Grid -->
+        <div id="kitchen-orders-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
 
-    <!-- Floating AI Toggle Button (Always accessible above bottom bar) -->
-    <button onclick="toggleAIChat()" id="ai-fab-btn" class="fixed bottom-20 right-4 z-30 bg-espresso-900 hover:bg-espresso-800 text-amber-400 border-2 border-amber-500 px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-2 font-bold text-xs sm:text-sm animate-pulse-soft">
-        <span class="text-lg">🤖</span>
-        <span>AI वेटर</span>
-    </button>
+        <div id="kitchen-empty-orders" class="hidden text-center py-14 bg-white rounded-3xl border border-parchment-300 shadow-xs">
+          <p class="font-display text-lg font-bold text-roast-900">No orders in this filter</p>
+          <p class="text-sm text-roast-800/65 mt-1">New customer orders from Tables 1–5 appear here automatically.</p>
+        </div>
+      </div>
 
-    <script>
-        // ==================== 1. CAFE MENU DATA ====================
-        const MENU_ITEMS = [
-            {
-                id: 'americano',
-                nameEn: 'Himalayan Black Coffee',
-                nameNe: 'ब्ल्याक कफी (Americano)',
-                category: 'Hot Drinks',
-                price: 160,
-                emoji: '☕',
-                desc: 'अर्ग्यानिक नेपाली अराबिका कफी (Organic Nepali Arabica)',
-                spicy: false,
-                keywords: ['black coffee', 'americano', 'कफी', 'ब्ल्याक कफी', 'coffee']
-            },
-            {
-                id: 'cappuccino',
-                nameEn: 'Creamy Cappuccino',
-                nameNe: 'क्यापुचिनो कफी',
-                category: 'Hot Drinks',
-                price: 220,
-                emoji: '🤎',
-                desc: 'बाक्लो दूधको फिँज सहितको क्लासिक कफी',
-                spicy: false,
-                keywords: ['cappuccino', 'milk coffee', 'क्यापुचिनो']
-            },
-            {
-                id: 'masala_tea',
-                nameEn: 'Nepali Masala Chiya',
-                nameNe: 'नेपाली मसला चिया',
-                category: 'Hot Drinks',
-                price: 90,
-                emoji: '🫖',
-                desc: 'अलैंची, अदुवा र ल्वाङ हालेको तातो दूध चिया',
-                spicy: false,
-                keywords: ['tea', 'chiya', 'masala tea', 'चिया', 'मसला चिया', 'milk tea']
-            },
-            {
-                id: 'chicken_momo',
-                nameEn: 'Steamed Chicken Momo (10 pcs)',
-                nameNe: 'चिकेन म:म (स्टिम)',
-                category: 'Snacks',
-                price: 250,
-                emoji: '🥟',
-                desc: 'ताजा तिल र गोलभेडाको पिरो अचार सहित',
-                spicy: true,
-                keywords: ['momo', 'chicken momo', 'मम', 'म:म', 'चिकेन मम']
-            },
-            {
-                id: 'veg_momo',
-                nameEn: 'Paneer & Veg Momo (10 pcs)',
-                nameNe: 'भेज र पनिर म:म',
-                category: 'Snacks',
-                price: 210,
-                emoji: '🥬',
-                desc: 'पिरो नभएको हल्का र स्वादिष्ट भेज म:म',
-                spicy: false,
-                keywords: ['veg momo', 'paneer momo', 'भेज मम']
-            },
-            {
-                id: 'crunchy_burger',
-                nameEn: 'Crunchy Chicken Burger',
-                nameNe: 'क्रन्ची चिकेन बर्गर',
-                category: 'Snacks',
-                price: 340,
-                emoji: '🍔',
-                desc: 'चिज, ताजा सागसब्जी र स्पेशल सस सहितको बर्गर',
-                spicy: false,
-                keywords: ['burger', 'chicken burger', 'बर्गर']
-            },
-            {
-                id: 'french_fries',
-                nameEn: 'Peri-Peri French Fries',
-                nameNe: 'फ्रेन्च फ्राइज (पिरो/सादा)',
-                category: 'Snacks',
-                price: 190,
-                emoji: '🍟',
-                desc: 'क्रिस्पी आलु फ्राइज र मेयोनिज डिप',
-                spicy: true,
-                keywords: ['fries', 'french fries', 'आलु', 'फ्राइज']
-            },
-            {
-                id: 'iced_latte',
-                nameEn: 'Caramel Iced Latte',
-                nameNe: 'आइस्ड लाते (चिसो कफी)',
-                category: 'Cold & Bakery',
-                price: 260,
-                emoji: '🧋',
-                desc: 'बरफ, चिसो दूध र एस्प्रेसोको रिफ्रेसिङ स्वाद',
-                spicy: false,
-                keywords: ['iced latte', 'cold coffee', 'चिसो कफी', 'latte']
-            },
-            {
-                id: 'peach_iced_tea',
-                nameEn: 'Lemon & Peach Iced Tea',
-                nameNe: 'पिच आइस्ड टी (चिसो)',
-                category: 'Cold & Bakery',
-                price: 180,
-                emoji: '🍹',
-                desc: 'गर्मीमा शीतलता दिने कागती र आरुको चिसो चिया',
-                spicy: false,
-                keywords: ['iced tea', 'cold drink', 'चिसो', 'peach tea']
-            },
-            {
-                id: 'choco_pastry',
-                nameEn: 'Belgian Chocolate Pastry',
-                nameNe: 'चक्लेट पेस्ट्री केक',
-                category: 'Cold & Bakery',
-                price: 200,
-                emoji: '🍰',
-                desc: 'नरम र मीठो डार्क चक्लेट लेयर केक',
-                spicy: false,
-                keywords: ['pastry', 'cake', 'chocolate', 'केक', 'पेस्ट्री']
+      <!-- Panel 2: Table 1–5 QR Generator -->
+      <div id="kitchen-qrs-panel" class="hidden space-y-6">
+        <div class="bg-gradient-to-r from-white via-saffron-50/70 to-tealcraft-50/70 rounded-3xl p-5 sm:p-6 border border-parchment-300 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="space-y-1 max-w-2xl">
+            <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-ember-100 text-ember-700">Customer Table QR Set</span>
+            <h2 class="font-display text-2xl font-bold text-roast-900">Tables 1 to 5 QR Codes</h2>
+            <p class="text-sm text-roast-800/75">
+              Each QR opens the illustrated cafe menu locked to that table (e.g., <code class="px-1.5 py-0.5 rounded bg-white border border-parchment-300 text-ember-700 font-semibold">?table=1</code>). Customers only see the food menu and order tray—never kitchen controls.
+            </p>
+          </div>
+          <button
+            id="print-qrs-btn"
+            type="button"
+            class="px-4 py-2.5 rounded-2xl bg-gradient-to-r from-roast-900 to-ember-800 hover:brightness-110 text-white text-xs sm:text-sm font-bold shrink-0 shadow-sm transition-all"
+          >
+            🖨️ Print Table Tent QRs
+          </button>
+        </div>
+
+        <div id="qr-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast-banner" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-roast-950 text-white text-xs sm:text-sm font-semibold shadow-xl border border-saffron-400/30"></div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION LOGIC + OPTIONAL FIREBASE REALTIME SYNC + VOICE ENGINE    -->
+  <!-- ===================================================================== -->
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
+    import { getAuth, signInAnonymously, signInWithCustomToken } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
+    import {
+      getFirestore,
+      collection,
+      doc,
+      setDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot
+    } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+
+    const TABLES = [1, 2, 3, 4, 5];
+    const STAFF_PIN = '1234';
+    const STORAGE_KEY_ORDERS = 'agnis_ember_cafe_orders_v3';
+    const STORAGE_KEY_VOICE_LANG = 'agnis_ember_cafe_voice_lang';
+    const STORAGE_KEY_CHIME = 'agnis_ember_cafe_chime';
+
+    const CATEGORY_META = {
+      'Espresso & Brews': {
+        subtitle: 'Single-origin beans roasted in small batches & pulled to velvety perfection',
+        nepali: 'ताजा कफी र एस्प्रेसो',
+        accent: 'from-ember-600 to-amber-600'
+      },
+      'Himalayan Teas & Coolers': {
+        subtitle: 'Aromatic Ilam tea leaves, mountain spices & chilled botanical infusions',
+        nepali: 'हिमाली चिया र चिसो पेय',
+        accent: 'from-tealcraft-600 to-emerald-600'
+      },
+      'Artisanal Momos & Bites': {
+        subtitle: 'Hand-pleated dumplings & crisp cafe starters paired with roasted chutneys',
+        nepali: 'मोमो र खाजा परिकार',
+        accent: 'from-saffron-500 to-ember-500'
+      },
+      'Cafe Plates & Burgers': {
+        subtitle: 'Hearty sourdough melts, spiced bowls & flame-kissed cafe classics',
+        nepali: 'मुख्य परिकार र बर्गर',
+        accent: 'from-berry-600 to-ember-600'
+      },
+      'Bakery & Sweet Embers': {
+        subtitle: 'Warm bakes, caramel-kissed pastries & decadent house desserts',
+        nepali: 'केक र मिठा परिकार',
+        accent: 'from-roast-900 to-berry-700'
+      }
+    };
+
+    const MENU_ITEMS = [
+      {
+        id: 'ember-spiced-latte',
+        name: 'Agni Ember Spiced Latte',
+        nepali: 'अग्नि स्पाइस लट्टे',
+        category: 'Espresso & Brews',
+        price: 250,
+        isVeg: true,
+        prepTime: '5 mins',
+        badge: "Barista's Signature",
+        badgeStyle: 'bg-ember-100 text-ember-800 border-ember-200',
+        image: 'https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=800&q=80',
+        desc: 'Rich double-shot espresso folded into velvety micro-foamed milk, infused with toasted Ceylon cinnamon, organic jaggery syrup, and a delicate cocoa dust.'
+      },
+      {
+        id: 'caramel-macchiato-iced',
+        name: 'Salted Jaggery Iced Macchiato',
+        nepali: 'साल्टेड ज्यागरी आइस्ड म्याकियाटो',
+        category: 'Espresso & Brews',
+        price: 270,
+        isVeg: true,
+        prepTime: '4 mins',
+        badge: 'Chilled Favorite',
+        badgeStyle: 'bg-saffron-100 text-amber-900 border-saffron-300',
+        image: 'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=800&q=80',
+        desc: 'Chilled milk layered over ice cubes, crowned with bold espresso crema and a slow-drizzled Nepali jaggery caramel ribbon.'
+      },
+      {
+        id: 'himalayan-masala-chiya',
+        name: 'Himalayan Masala Matka Chiya',
+        nepali: 'हिमाली मसला मटका चिया',
+        category: 'Himalayan Teas & Coolers',
+        price: 130,
+        isVeg: true,
+        prepTime: '6 mins',
+        badge: 'House Classic',
+        badgeStyle: 'bg-saffron-100 text-amber-900 border-saffron-300',
+        image: 'https://images.unsplash.com/photo-1561336313-0bd5e0b27ec8?auto=format&fit=crop&w=800&q=80',
+        desc: 'Orthodox Ilam black tea simmered slowly with crushed green cardamom, fresh ginger root, cloves, and creamy farm milk served piping hot.'
+      },
+      {
+        id: 'burans-hibiscus-cooler',
+        name: 'Rhododendron & Berry Sparkler',
+        nepali: 'बुराँस र बेरी स्पार्कलर',
+        category: 'Himalayan Teas & Coolers',
+        price: 220,
+        isVeg: true,
+        prepTime: '4 mins',
+        badge: 'Refreshing',
+        badgeStyle: 'bg-berry-100 text-berry-800 border-berry-200',
+        image: 'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=800&q=80',
+        desc: 'Ruby-red Himalayan rhododendron and hibiscus nectar shaken with muddled forest berries, garden mint leaves, lime zest, and sparkling soda.'
+      },
+      {
+        id: 'mango-mint-lassi',
+        name: 'Alphonso Mango & Mint Lassi',
+        nepali: 'आँप र पुदिना लस्सी',
+        category: 'Himalayan Teas & Coolers',
+        price: 230,
+        isVeg: true,
+        prepTime: '5 mins',
+        badge: 'Creamy & Cool',
+        badgeStyle: 'bg-tealcraft-100 text-tealcraft-800 border-tealcraft-200',
+        image: 'https://images.unsplash.com/photo-1527661591475-527312dd65f5?auto=format&fit=crop&w=800&q=80',
+        desc: 'Thick churned yogurt blended with sun-ripened mango pulp, crushed pistachio slivers, and a cooling hint of fresh mint.'
+      },
+      {
+        id: 'jhol-momo-platter',
+        name: 'Agni Roasted-Sesame Jhol Momo',
+        nepali: 'अग्नि रोस्टेड तिल झोल मोमो',
+        category: 'Artisanal Momos & Bites',
+        price: 290,
+        isVeg: false,
+        prepTime: '12 mins',
+        badge: 'Bestseller',
+        badgeStyle: 'bg-ember-100 text-ember-800 border-ember-200',
+        image: 'https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?auto=format&fit=crop&w=800&q=80',
+        desc: '8 juicy hand-pleated chicken dumplings steamed to tenderness and bathed in a warm, tangy roasted-sesame, tomato, and timur pepper broth.'
+      },
+      {
+        id: 'paneer-spinach-momo',
+        name: 'Chargrilled Paneer & Herb Momo',
+        nepali: 'चारग्रिल्ड पनिर र हर्ब मोमो',
+        category: 'Artisanal Momos & Bites',
+        price: 280,
+        isVeg: true,
+        prepTime: '12 mins',
+        badge: 'Veg Delight',
+        badgeStyle: 'bg-tealcraft-100 text-tealcraft-800 border-tealcraft-200',
+        image: 'https://images.unsplash.com/photo-1625220194771-7ebdea0b70b9?auto=format&fit=crop&w=800&q=80',
+        desc: 'Delicate dumplings stuffed with crumbled cottage cheese, wilted baby spinach, and toasted garlic, pan-seared golden and served with smoky chutney.'
+      },
+      {
+        id: 'crispy-peri-aloo',
+        name: 'Ember Crispy Tamarind Aloo Bites',
+        nepali: 'क्रिस्पी ट्यामारिन्ड आलु बाइट्स',
+        category: 'Artisanal Momos & Bites',
+        price: 210,
+        isVeg: true,
+        prepTime: '9 mins',
+        badge: 'Crunchy & Tangy',
+        badgeStyle: 'bg-saffron-100 text-amber-900 border-saffron-300',
+        image: 'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=800&q=80',
+        desc: 'Double-crisped golden potato wedges wok-tossed with sweet-sour tamarind glaze, roasted cumin, fresh cilantro, and crunchy sev.'
+      },
+      {
+        id: 'smoky-chicken-burger',
+        name: 'Ember-Glazed Crispy Chicken Burger',
+        nepali: 'एम्बर क्रिस्पी चिकेन बर्गर',
+        category: 'Cafe Plates & Burgers',
+        price: 440,
+        isVeg: false,
+        prepTime: '15 mins',
+        badge: "Chef's Pick",
+        badgeStyle: 'bg-ember-100 text-ember-800 border-ember-200',
+        image: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=800&q=80',
+        desc: 'Buttermilk-marinated crispy chicken breast glazed in smoky honey-chili sauce, layered with aged cheddar, pickled slaw, and herb fries on toasted brioche.'
+      },
+      {
+        id: 'pesto-sourdough-melt',
+        name: 'Basil Pesto & Three-Cheese Sourdough',
+        nepali: 'बेसिल पेस्टो चिज सावरडो',
+        category: 'Cafe Plates & Burgers',
+        price: 340,
+        isVeg: true,
+        prepTime: '10 mins',
+        badge: 'Artisan Toast',
+        badgeStyle: 'bg-tealcraft-100 text-tealcraft-800 border-tealcraft-200',
+        image: 'https://images.unsplash.com/photo-1528735602780-2552fd46c7af?auto=format&fit=crop&w=800&q=80',
+        desc: 'Thick-cut country sourdough griddled with house walnut-basil pesto, molten mozzarella, gouda, and sun-blushed cherry tomatoes.'
+      },
+      {
+        id: 'burnt-basque-cheesecake',
+        name: 'Caramelized Basque Cheesecake',
+        nepali: 'क्यारामेलाइज्ड बास्क चिजकेक',
+        category: 'Bakery & Sweet Embers',
+        price: 320,
+        isVeg: true,
+        prepTime: '3 mins',
+        badge: 'Sweet Finale',
+        badgeStyle: 'bg-berry-100 text-berry-800 border-berry-200',
+        image: 'https://images.unsplash.com/photo-1533134242443-d4fd215305ad?auto=format&fit=crop&w=800&q=80',
+        desc: 'Velvety, custard-soft cream cheese cake baked at high heat for a deeply caramelized amber top, served with warm berry compote.'
+      },
+      {
+        id: 'cinnamon-croissant-roll',
+        name: 'Warm Cardamom & Cinnamon Croissant',
+        nepali: 'अलैंची र दालचिनी क्रोइसेन्ट',
+        category: 'Bakery & Sweet Embers',
+        price: 210,
+        isVeg: true,
+        prepTime: '4 mins',
+        badge: 'Freshly Baked',
+        badgeStyle: 'bg-saffron-100 text-amber-900 border-saffron-300',
+        image: 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=800&q=80',
+        desc: 'Flaky 27-layer butter pastry swirled with aromatic Nepali cardamom sugar and roasted almond flakes, warmed to order.'
+      }
+    ];
+
+    const CATEGORIES = [
+      'All',
+      'Espresso & Brews',
+      'Himalayan Teas & Coolers',
+      'Artisanal Momos & Bites',
+      'Cafe Plates & Burgers',
+      'Bakery & Sweet Embers'
+    ];
+
+    const state = {
+      activeTable: 1,
+      selectedCategory: 'All',
+      searchQuery: '',
+      vegOnly: false,
+      cart: [],
+      orders: [],
+      isKitchenUnlocked: false,
+      kitchenTab: 'orders',
+      kitchenTableFilter: 'ALL',
+      logoTapCount: 0,
+      logoTapTimer: null,
+      voiceEnabled: false,
+      chimeEnabled: localStorage.getItem(STORAGE_KEY_CHIME) !== 'false',
+      voiceLangMode: localStorage.getItem(STORAGE_KEY_VOICE_LANG) || 'bilingual',
+      announcedOrderIds: new Set(),
+      knownOrderIds: new Set(),
+      initialSnapshotLoaded: false,
+      useFirestore: false,
+      db: null,
+      appId: typeof __app_id !== 'undefined' ? __app_id : 'agnis-ember-cafe'
+    };
+
+    // -----------------------------------------------------------------------
+    // Utility Helpers
+    // -----------------------------------------------------------------------
+    function formatRs(amount) {
+      return `Rs. ${Number(amount || 0).toLocaleString('en-NP')}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatTimeAgo(timestamp) {
+      const diffSec = Math.max(1, Math.floor((Date.now() - Number(timestamp || Date.now())) / 1000));
+      if (diffSec < 60) return `${diffSec}s ago`;
+      const diffMin = Math.floor(diffSec / 60);
+      if (diffMin < 60) return `${diffMin}m ago`;
+      return `${Math.floor(diffMin / 60)}h ago`;
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast-banner');
+      toast.textContent = message;
+      toast.classList.remove('hidden');
+      clearTimeout(toast._hideTimer);
+      toast._hideTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2800);
+    }
+
+    function copyTextFallback(text) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+      } catch (e) {
+        // Ignore clipboard errors in restricted frames
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function getTableMenuURL(tableNum) {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('staff');
+      url.searchParams.set('table', String(tableNum));
+      return url.toString();
+    }
+
+    function resolveInitialTableFromURL() {
+      const params = new URLSearchParams(window.location.search);
+      const t = parseInt(params.get('table'), 10);
+      if (TABLES.includes(t)) {
+        state.activeTable = t;
+      } else {
+        state.activeTable = 1;
+      }
+      updateCustomerTableLabels();
+    }
+
+    function updateCustomerTableLabels() {
+      const nepaliDigits = { 1: '१', 2: '२', 3: '३', 4: '४', 5: '५' };
+      const t = state.activeTable;
+      document.getElementById('table-badge-label').textContent = `Table ${t}`;
+      document.getElementById('hero-table-subtitle').textContent =
+        `Table ${t} Menu Card • टेबल ${nepaliDigits[t] || t} को विशेष मेन्यु`;
+      document.getElementById('cart-table-caption').textContent = `Table ${t} Tray`;
+      document.getElementById('drawer-table-pill').textContent = `Table ${t}`;
+    }
+
+    // -----------------------------------------------------------------------
+    // Kitchen Chime + Nepali & English Voice Announcer
+    // -----------------------------------------------------------------------
+    function playKitchenChime() {
+      if (!state.chimeEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const notes = [587.33, 880, 1174.66]; // D5 -> A5 -> D6 warm cafe bell
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.14);
+          gain.gain.setValueAtTime(0.001, ctx.currentTime + idx * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + idx * 0.14 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + idx * 0.14 + 0.55);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + idx * 0.14);
+          osc.stop(ctx.currentTime + idx * 0.14 + 0.6);
+        });
+      } catch (err) {
+        // Ignore if browser blocks audio before user gesture
+      }
+    }
+
+    function buildVoiceAnnouncement(order) {
+      const nepaliTableNames = { 1: 'एक', 2: 'दुई', 3: 'तीन', 4: 'चार', 5: 'पाँच' };
+      const tNum = Number(order.tableNumber) || 1;
+      const itemSummaryEn = (order.items || [])
+        .map(i => `${i.qty} ${i.name}`)
+        .join(', ');
+      const itemSummaryNe = (order.items || [])
+        .map(i => `${i.qty} वटा ${i.nepali || i.name}`)
+        .join(', ');
+
+      const nepaliLine = `ध्यान दिनुहोला! टेबल नम्बर ${nepaliTableNames[tNum] || tNum} बाट नयाँ अर्डर आयो: ${itemSummaryNe}। अर्डर रिसिभ भयो।`;
+      const englishLine = `Attention kitchen! New order received from Table ${tNum}: ${itemSummaryEn}.`;
+
+      return { nepaliLine, englishLine };
+    }
+
+    function speakTextQueue(utterances) {
+      if (!('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const voices = window.speechSynthesis.getVoices();
+        const neVoice = voices.find(v => v.lang && (v.lang.toLowerCase().startsWith('ne') || v.lang.toLowerCase().startsWith('hi')));
+        const enVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('en'));
+
+        utterances.forEach(({ text, lang }) => {
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = lang;
+          utter.rate = 0.96;
+          utter.pitch = 1.02;
+          if (lang.startsWith('ne') && neVoice) utter.voice = neVoice;
+          if (lang.startsWith('en') && enVoice) utter.voice = enVoice;
+          window.speechSynthesis.speak(utter);
+        });
+      } catch (err) {
+        // Ignore synthesis interruptions
+      }
+    }
+
+    function announceNewOrder(order, force = false) {
+      if (!force && state.announcedOrderIds.has(order.id)) return;
+      state.announcedOrderIds.add(order.id);
+
+      playKitchenChime();
+
+      const { nepaliLine, englishLine } = buildVoiceAnnouncement(order);
+      const mode = state.voiceLangMode;
+      const queue = [];
+
+      if (mode === 'bilingual') {
+        queue.push({ text: nepaliLine, lang: 'ne-NP' });
+        queue.push({ text: englishLine, lang: 'en-US' });
+      } else if (mode === 'ne') {
+        queue.push({ text: nepaliLine, lang: 'ne-NP' });
+      } else {
+        queue.push({ text: englishLine, lang: 'en-US' });
+      }
+
+      speakTextQueue(queue);
+    }
+
+    function unlockKitchenAudio() {
+      state.voiceEnabled = true;
+      playKitchenChime();
+      const statusEl = document.getElementById('voice-status-text');
+      const btn = document.getElementById('audio-unlock-btn');
+      if (statusEl) {
+        statusEl.textContent = 'Voice Announcer: Active & Listening for Incoming Orders';
+      }
+      if (btn) {
+        btn.textContent = '🔊 Voice Active';
+      }
+      speakTextQueue([
+        { text: 'अग्निज एम्बर क्याफे किचन भोइस सिस्टम सुचारु भयो।', lang: 'ne-NP' },
+        { text: 'Kitchen voice alerts enabled.', lang: 'en-US' }
+      ]);
+    }
+
+    // -----------------------------------------------------------------------
+    // Storage & Realtime Order Sync (Firestore with localStorage Fallback)
+    // -----------------------------------------------------------------------
+    function getSeedOrders() {
+      return [
+        {
+          id: 'ORD-101',
+          tableNumber: 2,
+          status: 'Preparing',
+          note: 'Extra sesame jhol on the side',
+          createdAt: Date.now() - 4 * 60 * 1000,
+          items: [
+            { id: 'jhol-momo-platter', name: 'Agni Roasted-Sesame Jhol Momo', nepali: 'अग्नि रोस्टेड तिल झोल मोमो', price: 290, qty: 2 },
+            { id: 'himalayan-masala-chiya', name: 'Himalayan Masala Matka Chiya', nepali: 'हिमाली मसला मटका चिया', price: 130, qty: 2 }
+          ]
+        }
+      ];
+    }
+
+    function loadOrdersFromLocal() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_ORDERS);
+        if (!raw) {
+          const seed = getSeedOrders();
+          localStorage.setItem(STORAGE_KEY_ORDERS, JSON.stringify(seed));
+          return seed;
+        }
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return getSeedOrders();
+      }
+    }
+
+    function saveOrdersToLocal(orders) {
+      try {
+        localStorage.setItem(STORAGE_KEY_ORDERS, JSON.stringify(orders));
+      } catch (e) {
+        // Ignore storage quota errors
+      }
+    }
+
+    function applyIncomingOrders(nextOrders) {
+      const sorted = [...nextOrders].sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+
+      if (!state.initialSnapshotLoaded) {
+        sorted.forEach(o => state.knownOrderIds.add(o.id));
+        state.initialSnapshotLoaded = true;
+      } else {
+        sorted.forEach(o => {
+          if (!state.knownOrderIds.has(o.id)) {
+            state.knownOrderIds.add(o.id);
+            if (state.isKitchenUnlocked && o.status === 'Pending') {
+              announceNewOrder(o);
             }
-        ];
+          }
+        });
+      }
 
-        // ==================== 2. APPLICATION STATE ====================
-        // Separate carts for each of the 5 tables
-        let tableCarts = {
-            1: [],
-            2: [],
-            3: [],
-            4: [],
-            5: []
+      state.orders = sorted;
+      renderCustomerActiveOrderBanner();
+      if (state.isKitchenUnlocked) {
+        renderKitchenOrders();
+      }
+    }
+
+    async function persistNewOrder(order) {
+      state.knownOrderIds.add(order.id);
+      if (state.useFirestore && state.db) {
+        try {
+          const ref = doc(state.db, 'artifacts', state.appId, 'public', 'data', 'cafe_orders', order.id);
+          await setDoc(ref, order);
+          return;
+        } catch (err) {
+          // Fall back to local storage if network write fails
+        }
+      }
+      const updated = [order, ...state.orders.filter(o => o.id !== order.id)];
+      saveOrdersToLocal(updated);
+      applyIncomingOrders(updated);
+    }
+
+    async function updateOrderStatus(orderId, newStatus) {
+      if (state.useFirestore && state.db) {
+        try {
+          const ref = doc(state.db, 'artifacts', state.appId, 'public', 'data', 'cafe_orders', orderId);
+          await updateDoc(ref, { status: newStatus });
+          return;
+        } catch (err) {
+          // Fallback below
+        }
+      }
+      const updated = state.orders.map(o => (o.id === orderId ? { ...o, status: newStatus } : o));
+      saveOrdersToLocal(updated);
+      applyIncomingOrders(updated);
+    }
+
+    async function clearServedOrders() {
+      const served = state.orders.filter(o => o.status === 'Served');
+      if (served.length === 0) {
+        showToast('No served orders to clear');
+        return;
+      }
+      if (state.useFirestore && state.db) {
+        try {
+          await Promise.all(
+            served.map(o =>
+              deleteDoc(doc(state.db, 'artifacts', state.appId, 'public', 'data', 'cafe_orders', o.id))
+            )
+          );
+          showToast('Cleared served orders');
+          return;
+        } catch (err) {
+          // Fallback below
+        }
+      }
+      const remaining = state.orders.filter(o => o.status !== 'Served');
+      saveOrdersToLocal(remaining);
+      applyIncomingOrders(remaining);
+      showToast('Cleared served orders');
+    }
+
+    async function initOrderSync() {
+      const syncBadge = document.getElementById('sync-status-badge');
+      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+        try {
+          const firebaseConfig = JSON.parse(__firebase_config);
+          const app = initializeApp(firebaseConfig);
+          const auth = getAuth(app);
+          const db = getFirestore(app);
+
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(auth);
+          }
+
+          state.db = db;
+          state.useFirestore = true;
+
+          const ordersCol = collection(db, 'artifacts', state.appId, 'public', 'data', 'cafe_orders');
+          onSnapshot(
+            ordersCol,
+            snapshot => {
+              const list = [];
+              snapshot.forEach(docSnap => list.push(docSnap.data()));
+              applyIncomingOrders(list);
+            },
+            () => {
+              state.useFirestore = false;
+              applyIncomingOrders(loadOrdersFromLocal());
+            }
+          );
+
+          if (syncBadge) {
+            syncBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Cloud Live Sync Active`;
+          }
+          return;
+        } catch (err) {
+          // Fallback to localStorage cross-tab sync
+        }
+      }
+
+      applyIncomingOrders(loadOrdersFromLocal());
+      window.addEventListener('storage', e => {
+        if (e.key === STORAGE_KEY_ORDERS) {
+          applyIncomingOrders(loadOrdersFromLocal());
+        }
+      });
+    }
+
+    // -----------------------------------------------------------------------
+    // Customer Menu Card Rendering (Photos + Descriptions + Category Sections)
+    // -----------------------------------------------------------------------
+    function renderCategoryTabs() {
+      const container = document.getElementById('category-tabs');
+      container.innerHTML = '';
+
+      const activeStyles = [
+        'bg-gradient-to-r from-ember-600 to-berry-600 text-white shadow-sm shadow-ember-600/25',
+        'bg-gradient-to-r from-roast-900 to-ember-800 text-white shadow-sm',
+        'bg-gradient-to-r from-tealcraft-600 to-emerald-600 text-white shadow-sm',
+        'bg-gradient-to-r from-saffron-500 to-ember-500 text-roast-950 shadow-sm',
+        'bg-gradient-to-r from-berry-600 to-ember-500 text-white shadow-sm',
+        'bg-gradient-to-r from-roast-900 to-berry-800 text-white shadow-sm'
+      ];
+
+      CATEGORIES.forEach((cat, idx) => {
+        const isActive = state.selectedCategory === cat;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = cat;
+        btn.className = `px-4 py-2 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition-all ${
+          isActive
+            ? activeStyles[idx % activeStyles.length]
+            : 'bg-parchment-50 text-roast-900 border border-parchment-300 hover:bg-saffron-50'
+        }`;
+        btn.addEventListener('click', () => {
+          state.selectedCategory = cat;
+          renderCategoryTabs();
+          renderMenuSections();
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function createDishImageFallback(title, category) {
+      const encodedTitle = encodeURIComponent(title.slice(0, 22));
+      const encodedCat = encodeURIComponent(category);
+      return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400">
+          <defs>
+            <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#6c1d13"/>
+              <stop offset="55%" stop-color="#c9330d"/>
+              <stop offset="100%" stop-color="#f59e0b"/>
+            </linearGradient>
+          </defs>
+          <rect width="600" height="400" fill="url(#g)"/>
+          <circle cx="300" cy="175" r="56" fill="rgba(255,255,255,0.16)"/>
+          <text x="300" y="188" text-anchor="middle" font-size="42">☕</text>
+          <text x="300" y="268" text-anchor="middle" fill="#fffbeb" font-family="Georgia, serif" font-size="24" font-weight="bold">${decodeURIComponent(encodedTitle)}</text>
+          <text x="300" y="298" text-anchor="middle" fill="#fde68a" font-family="sans-serif" font-size="14">${decodeURIComponent(encodedCat)}</text>
+        </svg>`
+      )}`;
+    }
+
+    function renderMenuSections() {
+      const container = document.getElementById('menu-sections-container');
+      const emptyState = document.getElementById('menu-empty-state');
+      const query = state.searchQuery.trim().toLowerCase();
+
+      const matchingItems = MENU_ITEMS.filter(item => {
+        const matchesCat = state.selectedCategory === 'All' || item.category === state.selectedCategory;
+        const matchesVeg = !state.vegOnly || item.isVeg;
+        const matchesQuery =
+          !query ||
+          item.name.toLowerCase().includes(query) ||
+          item.nepali.toLowerCase().includes(query) ||
+          item.desc.toLowerCase().includes(query) ||
+          item.category.toLowerCase().includes(query);
+        return matchesCat && matchesVeg && matchesQuery;
+      });
+
+      container.innerHTML = '';
+      if (matchingItems.length === 0) {
+        emptyState.classList.remove('hidden');
+        return;
+      }
+      emptyState.classList.add('hidden');
+
+      const categoriesToRender =
+        state.selectedCategory === 'All'
+          ? CATEGORIES.filter(c => c !== 'All')
+          : [state.selectedCategory];
+
+      categoriesToRender.forEach(catName => {
+        const itemsInCat = matchingItems.filter(i => i.category === catName);
+        if (itemsInCat.length === 0) return;
+
+        const meta = CATEGORY_META[catName] || {
+          subtitle: 'Handcrafted fresh in Agni’s kitchen',
+          nepali: '',
+          accent: 'from-ember-600 to-saffron-500'
         };
 
-        // Placed orders sent to the kitchen (with initial sample order on Table 2 so owner sees how it works)
-        let kitchenOrders = [
-            {
-                orderId: 'ORD-101',
-                table: 2,
-                items: [
-                    { id: 'masala_tea', nameEn: 'Nepali Masala Chiya', nameNe: 'नेपाली मसला चिया', price: 90, qty: 2 },
-                    { id: 'chicken_momo', nameEn: 'Steamed Chicken Momo (10 pcs)', nameNe: 'चिकेन म:म (स्टिम)', price: 250, qty: 1 }
-                ],
-                total: 430,
-                note: 'अचार अलि पिरो पठाइदिनुहोला',
-                status: 'Preparing', // Pending | Preparing | Served
-                time: 'भर्खरै (Just now)'
+        const section = document.createElement('section');
+        section.className = 'space-y-4';
+
+        // Printed Cafe Menu Section Divider Header
+        section.innerHTML = `
+          <div class="bg-parchment-50/90 rounded-2xl px-4 py-3.5 border border-parchment-300 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2.5">
+                <span class="w-2.5 h-6 rounded-full bg-gradient-to-b ${meta.accent}"></span>
+                <h2 class="font-display text-xl sm:text-2xl font-bold text-roast-900">${escapeHtml(catName)}</h2>
+                <span class="text-xs font-bold text-ember-700 bg-ember-50 px-2.5 py-0.5 rounded-full border border-ember-200/80">${escapeHtml(meta.nepali)}</span>
+              </div>
+              <p class="text-xs text-roast-800/70 mt-1 pl-5">${escapeHtml(meta.subtitle)}</p>
+            </div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-roast-800/55 pl-5 sm:pl-0">
+              ${itemsInCat.length} ${itemsInCat.length === 1 ? 'Selection' : 'Selections'}
+            </span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="cat-grid-${catName.replace(/[^a-zA-Z0-9]/g, '-')}"></div>
+        `;
+
+        container.appendChild(section);
+        const grid = section.querySelector('div[id^="cat-grid-"]');
+
+        itemsInCat.forEach(item => {
+          const inCart = state.cart.find(c => c.id === item.id);
+          const qty = inCart ? inCart.qty : 0;
+          const fallbackSrc = createDishImageFallback(item.name, item.category);
+
+          const card = document.createElement('article');
+          card.className =
+            'menu-card-frame bg-parchment-50 rounded-3xl overflow-hidden border border-parchment-300/90 transition-all duration-200 flex flex-col sm:flex-row';
+
+          card.innerHTML = `
+            <!-- Appetizing Food Photo -->
+            <div class="relative sm:w-44 h-48 sm:h-auto shrink-0 overflow-hidden bg-roast-900">
+              <img
+                src="${escapeHtml(item.image)}"
+                alt="${escapeHtml(item.name)}"
+                loading="lazy"
+                class="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
+              />
+              <div class="absolute inset-0 bg-gradient-to-t from-roast-950/60 via-transparent to-black/15 pointer-events-none"></div>
+              <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold border shadow-2xs ${item.badgeStyle}">
+                ${escapeHtml(item.badge)}
+              </span>
+              <span class="absolute bottom-2.5 left-2.5 px-2 py-0.5 rounded-lg bg-roast-950/75 backdrop-blur-xs text-[10px] font-semibold text-saffron-200">
+                ⏱ ${escapeHtml(item.prepTime)}
+              </span>
+            </div>
+
+            <!-- Printed Menu Description & Price Column -->
+            <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-3">
+              <div class="space-y-1.5">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <div class="flex items-center gap-1.5">
+                      <span class="w-3.5 h-3.5 rounded-xs border ${
+                        item.isVeg ? 'border-emerald-600' : 'border-rose-600'
+                      } flex items-center justify-center shrink-0" title="${item.isVeg ? 'Vegetarian' : 'Non-Vegetarian'}">
+                        <span class="w-1.5 h-1.5 rounded-full ${item.isVeg ? 'bg-emerald-600' : 'bg-rose-600'}"></span>
+                      </span>
+                      <h3 class="font-display text-lg font-bold text-roast-900 leading-snug">
+                        ${escapeHtml(item.name)}
+                      </h3>
+                    </div>
+                    <p class="text-xs font-semibold text-ember-700 mt-0.5">${escapeHtml(item.nepali)}</p>
+                  </div>
+                </div>
+
+                <p class="text-xs text-roast-800/80 leading-relaxed">
+                  ${escapeHtml(item.desc)}
+                </p>
+              </div>
+
+              <!-- Menu Dotted Price Leader & Add Button -->
+              <div class="pt-2.5 border-t border-dashed border-parchment-300 flex items-center justify-between gap-2">
+                <div>
+                  <span class="text-[10px] uppercase tracking-wider font-bold text-roast-800/50 block">Menu Price</span>
+                  <span class="text-base font-extrabold text-roast-900">${formatRs(item.price)}</span>
+                </div>
+                <div id="item-action-${item.id}"></div>
+              </div>
+            </div>
+          `;
+
+          const imgEl = card.querySelector('img');
+          imgEl.addEventListener('error', () => {
+            if (imgEl.src !== fallbackSrc) {
+              imgEl.src = fallbackSrc;
             }
-        ];
+          });
 
-        let activeTable = 1;
-        let currentCategory = 'All';
+          const actionSlot = card.querySelector(`#item-action-${item.id}`);
+          if (qty === 0) {
+            const addBtn = document.createElement('button');
+            addBtn.type = 'button';
+            addBtn.className =
+              'px-4 py-2 rounded-xl bg-gradient-to-r from-ember-600 via-berry-600 to-saffron-500 hover:brightness-105 text-white text-xs font-extrabold shadow-xs transition-all';
+            addBtn.textContent = '+ Add to Tray';
+            addBtn.addEventListener('click', () => addToCart(item.id));
+            actionSlot.appendChild(addBtn);
+          } else {
+            const stepper = document.createElement('div');
+            stepper.className =
+              'inline-flex items-center gap-2 bg-saffron-100 border border-saffron-300 rounded-xl p-1';
 
-        // ==================== 3. INITIALIZATION & URL TABLE DETECTION ====================
-        window.onload = function() {
-            // Check if URL has ?table=X (when scanned via real QR code!)
-            const urlParams = new URLSearchParams(window.location.search);
-            const tableParam = parseInt(urlParams.get('table'));
-            if (tableParam >= 1 && tableParam <= 5) {
-                activeTable = tableParam;
-                document.getElementById('table-selector').value = activeTable;
-                showToast(`📱 QR स्क्यान सफल: तपाईं Table ${activeTable} मा हुनुहुन्छ!`, 'success');
-            }
+            const decBtn = document.createElement('button');
+            decBtn.type = 'button';
+            decBtn.className =
+              'w-7 h-7 rounded-lg bg-white hover:bg-ember-50 text-roast-900 font-bold text-sm flex items-center justify-center shadow-2xs';
+            decBtn.textContent = '−';
+            decBtn.addEventListener('click', () => updateCartQty(item.id, qty - 1));
 
-            renderMenu();
-            generateAllTableQRs();
-            updateCartUI();
-            renderKitchenDashboard();
+            const qtySpan = document.createElement('span');
+            qtySpan.className = 'text-xs font-extrabold text-roast-900 min-w-[1.25rem] text-center';
+            qtySpan.textContent = String(qty);
+
+            const incBtn = document.createElement('button');
+            incBtn.type = 'button';
+            incBtn.className =
+              'w-7 h-7 rounded-lg bg-gradient-to-r from-ember-600 to-berry-600 hover:brightness-105 text-white font-bold text-sm flex items-center justify-center shadow-2xs';
+            incBtn.textContent = '+';
+            incBtn.addEventListener('click', () => updateCartQty(item.id, qty + 1));
+
+            stepper.appendChild(decBtn);
+            stepper.appendChild(qtySpan);
+            stepper.appendChild(incBtn);
+            actionSlot.appendChild(stepper);
+          }
+
+          grid.appendChild(card);
+        });
+      });
+    }
+
+    function renderCustomerActiveOrderBanner() {
+      const section = document.getElementById('customer-active-orders-section');
+      const summaryEl = document.getElementById('customer-live-order-summary');
+      const pillEl = document.getElementById('customer-live-order-pill');
+
+      const tableOrders = state.orders.filter(
+        o => Number(o.tableNumber) === Number(state.activeTable) && o.status !== 'Served'
+      );
+
+      if (tableOrders.length === 0) {
+        section.classList.add('hidden');
+        return;
+      }
+
+      const latest = tableOrders[0];
+      const itemCount = latest.items.reduce((sum, i) => sum + i.qty, 0);
+      summaryEl.textContent = `Order ${latest.id} (${itemCount} ${itemCount === 1 ? 'item' : 'items'}) • ${latest.items
+        .map(i => `${i.qty}× ${i.name}`)
+        .join(', ')}`;
+      pillEl.textContent = latest.status === 'Pending' ? 'Received by Kitchen' : latest.status;
+      section.classList.remove('hidden');
+    }
+
+    // -----------------------------------------------------------------------
+    // Cart & Customer Checkout Logic
+    // -----------------------------------------------------------------------
+    function addToCart(itemId) {
+      const item = MENU_ITEMS.find(m => m.id === itemId);
+      if (!item) return;
+      const existing = state.cart.find(c => c.id === itemId);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        state.cart.push({
+          id: item.id,
+          name: item.name,
+          nepali: item.nepali,
+          price: item.price,
+          image: item.image,
+          qty: 1
+        });
+      }
+      renderMenuSections();
+      renderCartUI();
+      showToast(`Added ${item.name} to Table ${state.activeTable} tray`);
+    }
+
+    function updateCartQty(itemId, nextQty) {
+      if (nextQty <= 0) {
+        state.cart = state.cart.filter(c => c.id !== itemId);
+      } else {
+        const found = state.cart.find(c => c.id === itemId);
+        if (found) found.qty = nextQty;
+      }
+      renderMenuSections();
+      renderCartUI();
+    }
+
+    function renderCartUI() {
+      const bar = document.getElementById('floating-cart-bar');
+      const countBadge = document.getElementById('cart-count-badge');
+      const totalDisplay = document.getElementById('cart-total-display');
+      const drawerList = document.getElementById('cart-items-container');
+      const drawerSubtotal = document.getElementById('drawer-subtotal');
+      const drawerTotal = document.getElementById('drawer-total');
+
+      const totalQty = state.cart.reduce((sum, c) => sum + c.qty, 0);
+      const totalAmount = state.cart.reduce((sum, c) => sum + c.price * c.qty, 0);
+
+      if (totalQty === 0) {
+        bar.classList.add('hidden');
+      } else {
+        bar.classList.remove('hidden');
+        countBadge.textContent = String(totalQty);
+        totalDisplay.textContent = formatRs(totalAmount);
+      }
+
+      drawerSubtotal.textContent = formatRs(totalAmount);
+      drawerTotal.textContent = formatRs(totalAmount);
+
+      drawerList.innerHTML = '';
+      if (state.cart.length === 0) {
+        drawerList.innerHTML = `
+          <div class="text-center py-12 text-roast-800/60 space-y-2">
+            <p class="font-display text-lg font-bold text-roast-900">Your tray is empty</p>
+            <p class="text-xs">Select coffee, tea, or dishes from the menu card to begin.</p>
+          </div>
+        `;
+        return;
+      }
+
+      state.cart.forEach(item => {
+        const row = document.createElement('div');
+        row.className =
+          'bg-white rounded-2xl p-3.5 border border-parchment-300 flex items-center justify-between gap-3';
+        row.innerHTML = `
+          <div class="flex items-center gap-3 min-w-0">
+            <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}" class="w-12 h-12 rounded-xl object-cover shrink-0 border border-parchment-300" />
+            <div class="min-w-0">
+              <p class="text-xs sm:text-sm font-bold text-roast-900 truncate">${escapeHtml(item.name)}</p>
+              <p class="text-xs font-semibold text-ember-700">${formatRs(item.price)} each</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" class="dec-btn w-7 h-7 rounded-lg bg-parchment-100 hover:bg-ember-100 font-bold text-roast-900">−</button>
+            <span class="text-xs font-extrabold w-5 text-center">${item.qty}</span>
+            <button type="button" class="inc-btn w-7 h-7 rounded-lg bg-ember-600 text-white font-bold">+</button>
+          </div>
+        `;
+        row.querySelector('.dec-btn').addEventListener('click', () => updateCartQty(item.id, item.qty - 1));
+        row.querySelector('.inc-btn').addEventListener('click', () => updateCartQty(item.id, item.qty + 1));
+        drawerList.appendChild(row);
+      });
+    }
+
+    async function handlePlaceOrder() {
+      if (state.cart.length === 0) {
+        showToast('Please add at least one item to your tray');
+        return;
+      }
+
+      const note = document.getElementById('order-note-input').value.trim();
+      const orderId = `ORD-${Math.floor(100 + Math.random() * 900)}`;
+      const newOrder = {
+        id: orderId,
+        tableNumber: state.activeTable,
+        status: 'Pending',
+        note,
+        createdAt: Date.now(),
+        items: state.cart.map(c => ({
+          id: c.id,
+          name: c.name,
+          nepali: c.nepali,
+          price: c.price,
+          qty: c.qty
+        }))
+      };
+
+      await persistNewOrder(newOrder);
+
+      const totalAmount = newOrder.items.reduce((sum, i) => sum + i.price * i.qty, 0);
+      document.getElementById('confirmed-order-badge').textContent =
+        `Order #${newOrder.id} • Table ${newOrder.tableNumber}`;
+      document.getElementById('confirmed-order-summary').innerHTML = `
+        ${newOrder.items
+          .map(
+            i =>
+              `<div class="flex justify-between font-medium text-roast-900"><span>${i.qty}× ${escapeHtml(
+                i.name
+              )}</span><span>${formatRs(i.price * i.qty)}</span></div>`
+          )
+          .join('')}
+        ${
+          newOrder.note
+            ? `<div class="pt-1.5 text-ember-700 font-semibold">Note: ${escapeHtml(newOrder.note)}</div>`
+            : ''
+        }
+        <div class="pt-2 mt-2 border-t border-parchment-300 flex justify-between font-extrabold text-roast-900 text-sm">
+          <span>Total</span><span>${formatRs(totalAmount)}</span>
+        </div>
+      `;
+
+      state.cart = [];
+      document.getElementById('order-note-input').value = '';
+      document.getElementById('cart-drawer-backdrop').classList.add('hidden');
+      document.getElementById('order-confirmation-modal').classList.remove('hidden');
+      renderMenuSections();
+      renderCartUI();
+    }
+
+    // -----------------------------------------------------------------------
+    // Hidden Staff Portal, Kitchen Orders & Table 1–5 QR Code Generator
+    // -----------------------------------------------------------------------
+    function openPinModal() {
+      document.getElementById('staff-pin-input').value = '';
+      document.getElementById('pin-error-msg').classList.add('hidden');
+      document.getElementById('pin-modal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('staff-pin-input').focus(), 60);
+    }
+
+    function unlockKitchenDashboard() {
+      state.isKitchenUnlocked = true;
+      document.getElementById('pin-modal').classList.add('hidden');
+      document.getElementById('customer-view').classList.add('hidden');
+      document.getElementById('kitchen-view').classList.remove('hidden');
+      renderKitchenOrders();
+      renderTableQRCards();
+    }
+
+    function exitKitchenDashboard() {
+      state.isKitchenUnlocked = false;
+      document.getElementById('kitchen-view').classList.add('hidden');
+      document.getElementById('customer-view').classList.remove('hidden');
+      renderCustomerActiveOrderBanner();
+    }
+
+    function switchKitchenTab(tabName) {
+      state.kitchenTab = tabName;
+      const ordersTabBtn = document.getElementById('tab-live-orders');
+      const qrsTabBtn = document.getElementById('tab-table-qrs');
+      const ordersPanel = document.getElementById('kitchen-orders-panel');
+      const qrsPanel = document.getElementById('kitchen-qrs-panel');
+
+      if (tabName === 'orders') {
+        ordersTabBtn.className = 'px-4 py-2 rounded-t-xl text-xs sm:text-sm font-bold bg-parchment-100 text-roast-900 shadow-2xs';
+        qrsTabBtn.className =
+          'px-4 py-2 rounded-t-xl text-xs sm:text-sm font-semibold text-amber-100/80 hover:text-white hover:bg-white/10 transition-colors';
+        ordersPanel.classList.remove('hidden');
+        qrsPanel.classList.add('hidden');
+        renderKitchenOrders();
+      } else {
+        qrsTabBtn.className = 'px-4 py-2 rounded-t-xl text-xs sm:text-sm font-bold bg-parchment-100 text-roast-900 shadow-2xs';
+        ordersTabBtn.className =
+          'px-4 py-2 rounded-t-xl text-xs sm:text-sm font-semibold text-amber-100/80 hover:text-white hover:bg-white/10 transition-colors';
+        qrsPanel.classList.remove('hidden');
+        ordersPanel.classList.add('hidden');
+        renderTableQRCards();
+      }
+    }
+
+    function renderKitchenOrders() {
+      const filtersWrap = document.getElementById('kitchen-table-filters');
+      const grid = document.getElementById('kitchen-orders-grid');
+      const emptyEl = document.getElementById('kitchen-empty-orders');
+
+      filtersWrap.innerHTML = '';
+      ['ALL', ...TABLES].forEach(opt => {
+        const isSelected = state.kitchenTableFilter === opt;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = opt === 'ALL' ? 'All Tables' : `Table ${opt}`;
+        btn.className = `px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
+          isSelected
+            ? 'bg-gradient-to-r from-ember-600 to-berry-600 text-white shadow-2xs'
+            : 'bg-parchment-50 hover:bg-amber-100 text-roast-900 border border-parchment-300'
+        }`;
+        btn.addEventListener('click', () => {
+          state.kitchenTableFilter = opt;
+          renderKitchenOrders();
+        });
+        filtersWrap.appendChild(btn);
+      });
+
+      const visibleOrders = state.orders.filter(ord => {
+        if (state.kitchenTableFilter === 'ALL') return true;
+        return Number(ord.tableNumber) === Number(state.kitchenTableFilter);
+      });
+
+      grid.innerHTML = '';
+      if (visibleOrders.length === 0) {
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+      emptyEl.classList.add('hidden');
+
+      visibleOrders.forEach(order => {
+        const total = order.items.reduce((sum, i) => sum + i.price * i.qty, 0);
+        const statusStyles = {
+          Pending: 'bg-saffron-100 text-amber-900 border-saffron-300',
+          Preparing: 'bg-berry-100 text-berry-800 border-berry-200',
+          Served: 'bg-tealcraft-100 text-tealcraft-800 border-tealcraft-200'
+        };
+        const topBorders = {
+          Pending: 'border-t-4 border-t-saffron-500',
+          Preparing: 'border-t-4 border-t-berry-500',
+          Served: 'border-t-4 border-t-tealcraft-500'
         };
 
-        // ==================== 4. NAVIGATION & TABLE SWITCHING ====================
-        function switchTab(tabName) {
-            // Hide all sections
-            document.getElementById('view-menu').classList.add('hidden');
-            document.getElementById('view-qr').classList.add('hidden');
-            document.getElementById('view-kitchen').classList.add('hidden');
+        const card = document.createElement('div');
+        card.className = `bg-white rounded-3xl p-5 border border-parchment-300 ${topBorders[order.status] || ''} shadow-xs flex flex-col justify-between gap-4`;
 
-            // Reset tab styles
-            document.querySelectorAll('.tab-btn').forEach(btn => {
-                btn.classList.remove('border-amber-500', 'text-amber-400');
-                btn.classList.add('border-transparent', 'text-cream-200');
-            });
+        const itemsHtml = order.items
+          .map(
+            i => `
+            <div class="flex justify-between text-xs sm:text-sm text-roast-900">
+              <span><strong class="font-bold text-ember-700">${i.qty}×</strong> ${escapeHtml(i.name)}</span>
+              <span class="font-semibold text-roast-800/80">${formatRs(i.price * i.qty)}</span>
+            </div>
+          `
+          )
+          .join('');
 
-            // Show selected section & highlight tab
-            document.getElementById(`view-${tabName}`).classList.remove('hidden');
-            const activeBtn = document.getElementById(`tab-${tabName}`);
-            activeBtn.classList.remove('border-transparent', 'text-cream-200');
-            activeBtn.classList.add('border-amber-500', 'text-amber-400');
-
-            // Show/hide bottom cart bar only on menu tab
-            const bottomBar = document.getElementById('bottom-cart-bar');
-            if (tabName === 'menu') {
-                bottomBar.classList.remove('translate-y-full');
-            } else {
-                bottomBar.classList.add('translate-y-full');
-            }
-
-            if (tabName === 'kitchen') {
-                renderKitchenDashboard();
-            }
-        }
-
-        function switchTable(tableNum) {
-            activeTable = parseInt(tableNum);
-            document.getElementById('table-selector').value = activeTable;
-            document.getElementById('banner-table-label').textContent = `Table ${activeTable} (टेबल ${toNepaliNum(activeTable)})`;
-            document.getElementById('ai-table-context').textContent = `Online • Table ${activeTable} मा सेवा दिँदै`;
-            updateCartUI();
-            renderMenu();
-            showToast(`📍 अहिले Table ${activeTable} छानिएको छ`, 'info');
-        }
-
-        function simulateQRScan(tableNum) {
-            switchTable(tableNum);
-            switchTab('menu');
-            showToast(`📱 Table ${tableNum} को QR स्क्यान गरियो! अब अर्डर गर्नुहोस्।`, 'success');
-        }
-
-        // ==================== 5. MENU RENDERING & CART LOGIC ====================
-        function filterCategory(category) {
-            currentCategory = category;
-            document.querySelectorAll('.cat-pill').forEach(pill => {
-                pill.classList.remove('bg-espresso-900', 'text-cream-50');
-                pill.classList.add('bg-cream-100', 'text-espresso-900');
-            });
-            event.target.classList.remove('bg-cream-100', 'text-espresso-900');
-            event.target.classList.add('bg-espresso-900', 'text-cream-50');
-            renderMenu();
-        }
-
-        function renderMenu() {
-            const grid = document.getElementById('menu-grid');
-            const filtered = currentCategory === 'All'
-                ? MENU_ITEMS
-                : MENU_ITEMS.filter(item => item.category === currentCategory);
-
-            const currentCart = tableCarts[activeTable];
-
-            grid.innerHTML = filtered.map(item => {
-                const cartItem = currentCart.find(c => c.id === item.id);
-                const qty = cartItem ? cartItem.qty : 0;
-
-                return `
-                <div class="bg-white rounded-2xl p-4 shadow-sm border border-cream-200 hover:border-amber-400 transition flex flex-col justify-between gap-3">
-                    <div class="flex items-start justify-between gap-3">
-                        <div class="flex items-start gap-3">
-                            <div class="w-12 h-12 rounded-2xl bg-cream-100 flex items-center justify-center text-2xl shrink-0 border border-cream-200">
-                                ${item.emoji}
-                            </div>
-                            <div>
-                                <div class="flex items-center gap-1.5 flex-wrap">
-                                    <h3 class="font-bold text-espresso-900 text-sm sm:text-base leading-snug">${item.nameNe}</h3>
-                                    ${item.spicy ? '<span class="text-[10px] bg-rose-100 text-rose-700 font-bold px-1.5 py-0.5 rounded-md">🌶️ पिरो</span>' : ''}
-                                </div>
-                                <p class="text-xs font-medium text-espresso-700">${item.nameEn}</p>
-                                <p class="text-xs text-stone-500 mt-1 line-clamp-2">${item.desc}</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="flex items-center justify-between pt-2 border-t border-cream-100">
-                        <span class="font-extrabold text-amber-600 text-base">रु. ${item.price}</span>
-
-                        ${qty === 0 ? `
-                            <button onclick="updateItemQty('${item.id}', 1)" class="bg-espresso-900 hover:bg-amber-600 text-cream-50 font-semibold text-xs px-4 py-2 rounded-xl transition shadow-sm flex items-center gap-1">
-                                <span>+ थप्नुहोस्</span>
-                            </button>
-                        ` : `
-                            <div class="flex items-center gap-2 bg-amber-50 border border-amber-300 rounded-xl px-2 py-1">
-                                <button onclick="updateItemQty('${item.id}', -1)" class="w-7 h-7 rounded-lg bg-white text-espresso-900 font-bold shadow-sm hover:bg-rose-100 transition">-</button>
-                                <span class="font-extrabold text-sm text-espresso-900 w-5 text-center">${qty}</span>
-                                <button onclick="updateItemQty('${item.id}', 1)" class="w-7 h-7 rounded-lg bg-espresso-900 text-white font-bold shadow-sm hover:bg-amber-600 transition">+</button>
-                            </div>
-                        `}
-                    </div>
+        card.innerHTML = `
+          <div class="space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="px-2.5 py-1 rounded-xl bg-gradient-to-r from-roast-900 to-ember-800 text-white text-xs font-extrabold">
+                    Table ${order.tableNumber}
+                  </span>
+                  <span class="text-xs font-bold text-roast-800/60">${escapeHtml(order.id)}</span>
                 </div>
-                `;
-            }).join('');
-        }
+                <p class="text-[11px] text-roast-800/55 mt-1">${formatTimeAgo(order.createdAt)}</p>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  class="repeat-voice-btn w-7 h-7 rounded-lg bg-saffron-50 hover:bg-saffron-100 border border-saffron-300 text-xs flex items-center justify-center"
+                  title="Announce this order aloud"
+                >
+                  🔊
+                </button>
+                <span class="px-2.5 py-1 rounded-full text-xs font-bold border ${statusStyles[order.status] || 'bg-amber-100 text-amber-900 border-amber-200'}">
+                  ${escapeHtml(order.status)}
+                </span>
+              </div>
+            </div>
 
-        function updateItemQty(itemId, delta, targetTable = activeTable) {
-            const item = MENU_ITEMS.find(m => m.id === itemId);
-            if (!item) return;
+            <div class="bg-parchment-50 rounded-2xl p-3 space-y-1.5 border border-parchment-300/70">
+              ${itemsHtml}
+            </div>
 
-            let cart = tableCarts[targetTable];
-            const existingIndex = cart.findIndex(c => c.id === itemId);
-
-            if (existingIndex > -1) {
-                cart[existingIndex].qty += delta;
-                if (cart[existingIndex].qty <= 0) {
-                    cart.splice(existingIndex, 1);
-                }
-            } else if (delta > 0) {
-                cart.push({
-                    id: item.id,
-                    nameEn: item.nameEn,
-                    nameNe: item.nameNe,
-                    price: item.price,
-                    qty: delta
-                });
+            ${
+              order.note
+                ? `<p class="text-xs bg-berry-50 text-berry-800 px-3 py-2 rounded-xl border border-berry-200/70"><strong>Note:</strong> ${escapeHtml(order.note)}</p>`
+                : ''
             }
+          </div>
 
-            if (targetTable === activeTable) {
-                renderMenu();
-                updateCartUI();
-                renderCartModalItems();
-            }
+          <div class="space-y-3 pt-3 border-t border-parchment-300">
+            <div class="flex items-center justify-between text-sm font-extrabold text-roast-900">
+              <span>Order Total</span>
+              <span class="text-ember-700">${formatRs(total)}</span>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button
+                type="button"
+                data-status="Pending"
+                class="status-btn py-2 rounded-xl text-xs font-bold border transition-all ${
+                  order.status === 'Pending'
+                    ? 'bg-saffron-400 text-roast-950 border-saffron-500 shadow-2xs'
+                    : 'bg-white hover:bg-saffron-50 text-roast-800 border-parchment-300'
+                }"
+              >
+                Pending
+              </button>
+              <button
+                type="button"
+                data-status="Preparing"
+                class="status-btn py-2 rounded-xl text-xs font-bold border transition-all ${
+                  order.status === 'Preparing'
+                    ? 'bg-berry-600 text-white border-berry-600 shadow-2xs'
+                    : 'bg-white hover:bg-berry-50 text-roast-800 border-parchment-300'
+                }"
+              >
+                Preparing
+              </button>
+              <button
+                type="button"
+                data-status="Served"
+                class="status-btn py-2 rounded-xl text-xs font-bold border transition-all ${
+                  order.status === 'Served'
+                    ? 'bg-tealcraft-600 text-white border-tealcraft-600 shadow-2xs'
+                    : 'bg-white hover:bg-tealcraft-50 text-roast-800 border-parchment-300'
+                }"
+              >
+                Served
+              </button>
+            </div>
+          </div>
+        `;
+
+        card.querySelector('.repeat-voice-btn').addEventListener('click', () => {
+          announceNewOrder(order, true);
+        });
+
+        card.querySelectorAll('.status-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            updateOrderStatus(order.id, btn.dataset.status);
+          });
+        });
+
+        grid.appendChild(card);
+      });
+    }
+
+    function renderTableQRCards() {
+      const grid = document.getElementById('qr-cards-grid');
+      grid.innerHTML = '';
+
+      const tableAccentGradients = [
+        'from-ember-500 to-saffron-500',
+        'from-tealcraft-600 to-emerald-500',
+        'from-berry-600 to-ember-500',
+        'from-saffron-500 to-berry-500',
+        'from-roast-900 to-tealcraft-700'
+      ];
+
+      TABLES.forEach((tableNum, idx) => {
+        const url = getTableMenuURL(tableNum);
+        const card = document.createElement('div');
+        card.className =
+          'bg-white rounded-3xl p-5 border border-parchment-300 shadow-xs flex flex-col items-center text-center gap-4 hover:shadow-md transition-shadow';
+
+        const qrBoxId = `qr-canvas-table-${tableNum}`;
+        card.innerHTML = `
+          <div class="w-full flex items-center justify-between">
+            <span class="px-3 py-1 rounded-full bg-gradient-to-r ${tableAccentGradients[idx % tableAccentGradients.length]} text-white text-xs font-extrabold shadow-2xs">
+              Table ${tableNum} • टेबल ${tableNum}
+            </span>
+            <span class="text-[11px] font-bold text-tealcraft-700 bg-tealcraft-50 px-2 py-0.5 rounded-full border border-tealcraft-200">
+              Menu Only QR
+            </span>
+          </div>
+
+          <div class="space-y-0.5">
+            <p class="font-display font-bold text-base text-roast-900">Agni's Ember Cafe</p>
+            <p class="text-[11px] text-roast-800/65">Scan to browse photo menu &amp; order from Table ${tableNum}</p>
+          </div>
+
+          <div id="${qrBoxId}" class="p-3.5 bg-parchment-50 rounded-2xl border border-parchment-300 flex items-center justify-center min-h-[176px] min-w-[176px]"></div>
+
+          <div class="w-full space-y-2">
+            <p class="text-[11px] text-roast-800/65 break-all bg-parchment-50 border border-parchment-300 px-3 py-2 rounded-xl font-mono">${escapeHtml(url)}</p>
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <button
+                type="button"
+                class="copy-qr-btn py-2 px-3 rounded-xl bg-saffron-100 hover:bg-saffron-200 text-roast-900 text-xs font-bold transition-colors"
+              >
+                Copy Link
+              </button>
+              <a
+                href="${escapeHtml(url)}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="py-2 px-3 rounded-xl bg-gradient-to-r from-tealcraft-600 to-emerald-600 hover:brightness-105 text-white text-xs font-bold transition-all"
+              >
+                Open Menu ↗
+              </a>
+            </div>
+          </div>
+        `;
+
+        grid.appendChild(card);
+
+        const qrContainer = card.querySelector(`#${qrBoxId}`);
+        if (typeof QRCode !== 'undefined') {
+          try {
+            new QRCode(qrContainer, {
+              text: url,
+              width: 148,
+              height: 148,
+              colorDark: '#1e100c',
+              colorLight: '#ffffff',
+              correctLevel: QRCode.CorrectLevel.M
+            });
+          } catch (err) {
+            qrContainer.innerHTML = `<span class="text-xs text-berry-600">QR generation error</span>`;
+          }
         }
 
-        function updateCartUI() {
-            const cart = tableCarts[activeTable];
-            const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
-            const totalPrice = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+        card.querySelector('.copy-qr-btn').addEventListener('click', () => {
+          copyTextFallback(url);
+          showToast(`Copied Table ${tableNum} menu link`);
+        });
+      });
+    }
 
-            document.getElementById('cart-count-badge').textContent = totalQty;
-            document.getElementById('cart-bar-table').textContent = `Table ${activeTable} (टेबल ${toNepaliNum(activeTable)}) को अर्डर`;
-            document.getElementById('cart-bar-total').textContent = `जम्मा: रु. ${totalPrice}`;
+    // -----------------------------------------------------------------------
+    // Event Listeners & Initialization
+    // -----------------------------------------------------------------------
+    function bindEvents() {
+      // Search & Veg toggle
+      document.getElementById('menu-search-input').addEventListener('input', e => {
+        state.searchQuery = e.target.value;
+        renderMenuSections();
+      });
+
+      document.getElementById('veg-only-toggle').addEventListener('click', () => {
+        state.vegOnly = !state.vegOnly;
+        document.getElementById('veg-toggle-label').textContent = `Veg Friendly Only: ${state.vegOnly ? 'ON' : 'OFF'}`;
+        document.getElementById('veg-only-toggle').classList.toggle('bg-tealcraft-100', state.vegOnly);
+        document.getElementById('veg-only-toggle').classList.toggle('border-tealcraft-400', state.vegOnly);
+        renderMenuSections();
+      });
+
+      document.getElementById('reset-menu-filter-btn').addEventListener('click', () => {
+        state.selectedCategory = 'All';
+        state.searchQuery = '';
+        state.vegOnly = false;
+        document.getElementById('menu-search-input').value = '';
+        document.getElementById('veg-toggle-label').textContent = 'Veg Friendly Only: OFF';
+        document.getElementById('veg-only-toggle').classList.remove('bg-tealcraft-100', 'border-tealcraft-400');
+        renderCategoryTabs();
+        renderMenuSections();
+      });
+
+      // Cart Drawer controls
+      document.getElementById('open-cart-drawer-btn').addEventListener('click', () => {
+        renderCartUI();
+        document.getElementById('cart-drawer-backdrop').classList.remove('hidden');
+      });
+
+      document.getElementById('close-cart-drawer-btn').addEventListener('click', () => {
+        document.getElementById('cart-drawer-backdrop').classList.add('hidden');
+      });
+
+      document.getElementById('cart-drawer-backdrop').addEventListener('click', e => {
+        if (e.target.id === 'cart-drawer-backdrop') {
+          document.getElementById('cart-drawer-backdrop').classList.add('hidden');
         }
+      });
 
-        // ==================== 6. CART MODAL & ORDER SUBMISSION ====================
-        function openCartModal() {
-            renderCartModalItems();
-            document.getElementById('cart-modal').classList.remove('hidden');
+      document.getElementById('place-order-btn').addEventListener('click', handlePlaceOrder);
+
+      document.getElementById('close-confirmation-btn').addEventListener('click', () => {
+        document.getElementById('order-confirmation-modal').classList.add('hidden');
+      });
+
+      // Discreet Staff Access triggers (5 taps on emblem OR footer Staff Portal link)
+      document.getElementById('cafe-logo-btn').addEventListener('click', () => {
+        state.logoTapCount += 1;
+        clearTimeout(state.logoTapTimer);
+        state.logoTapTimer = setTimeout(() => {
+          state.logoTapCount = 0;
+        }, 1600);
+        if (state.logoTapCount >= 5) {
+          state.logoTapCount = 0;
+          openPinModal();
         }
+      });
 
-        function closeCartModal() {
-            document.getElementById('cart-modal').classList.add('hidden');
+      document.getElementById('footer-staff-link').addEventListener('click', openPinModal);
+      document.getElementById('close-pin-modal-btn').addEventListener('click', () => {
+        document.getElementById('pin-modal').classList.add('hidden');
+      });
+
+      document.getElementById('pin-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const entered = document.getElementById('staff-pin-input').value.trim();
+        if (entered === STAFF_PIN) {
+          unlockKitchenDashboard();
+        } else {
+          document.getElementById('pin-error-msg').classList.remove('hidden');
         }
+      });
 
-        function renderCartModalItems() {
-            const cart = tableCarts[activeTable];
-            const container = document.getElementById('cart-items-container');
-            document.getElementById('modal-table-title').textContent = `Table ${activeTable} (टेबल ${toNepaliNum(activeTable)}) - अर्डर लिस्ट`;
+      // Kitchen Dashboard controls
+      document.getElementById('exit-kitchen-btn').addEventListener('click', exitKitchenDashboard);
+      document.getElementById('tab-live-orders').addEventListener('click', () => switchKitchenTab('orders'));
+      document.getElementById('tab-table-qrs').addEventListener('click', () => switchKitchenTab('qrs'));
+      document.getElementById('clear-completed-btn').addEventListener('click', clearServedOrders);
+      document.getElementById('print-qrs-btn').addEventListener('click', () => window.print());
 
-            if (cart.length === 0) {
-                container.innerHTML = `
-                    <div class="text-center py-8 text-stone-500">
-                        <div class="text-4xl mb-2">🛒</div>
-                        <p class="font-semibold text-sm">Table ${activeTable} को कार्ट खाली छ।</p>
-                        <p class="text-xs mt-1">मेनुबाट परिकार छान्नुहोस् वा AI वेटरलाई भन्नुहोस्।</p>
-                    </div>
-                `;
-                document.getElementById('modal-total-price').textContent = 'रु. 0';
-                return;
-            }
+      document.getElementById('audio-unlock-btn').addEventListener('click', unlockKitchenAudio);
 
-            let total = 0;
-            container.innerHTML = cart.map(item => {
-                const sub = item.price * item.qty;
-                total += sub;
-                return `
-                    <div class="flex items-center justify-between bg-white p-3 rounded-2xl border border-cream-200 shadow-sm">
-                        <div>
-                            <h4 class="font-bold text-sm text-espresso-900">${item.nameNe}</h4>
-                            <p class="text-xs text-stone-500">रु. ${item.price} × ${item.qty} = <span class="font-bold text-amber-600">रु. ${sub}</span></p>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <button onclick="updateItemQty('${item.id}', -1)" class="w-8 h-8 rounded-xl bg-cream-100 hover:bg-rose-100 text-espresso-900 font-bold">-</button>
-                            <span class="font-bold text-sm w-5 text-center">${item.qty}</span>
-                            <button onclick="updateItemQty('${item.id}', 1)" class="w-8 h-8 rounded-xl bg-espresso-900 text-white font-bold">+</button>
-                        </div>
-                    </div>
-                `;
-            }).join('');
+      document.getElementById('voice-test-btn').addEventListener('click', () => {
+        const sampleOrder = state.orders[0] || {
+          id: 'ORD-TEST',
+          tableNumber: 3,
+          items: [{ qty: 2, name: 'Himalayan Masala Matka Chiya', nepali: 'हिमाली मसला मटका चिया' }]
+        };
+        announceNewOrder(sampleOrder, true);
+      });
 
-            document.getElementById('modal-total-price').textContent = `रु. ${total}`;
+      const chimeBtn = document.getElementById('chime-toggle-btn');
+      chimeBtn.textContent = `🔔 Chime: ${state.chimeEnabled ? 'ON' : 'OFF'}`;
+      chimeBtn.addEventListener('click', () => {
+        state.chimeEnabled = !state.chimeEnabled;
+        localStorage.setItem(STORAGE_KEY_CHIME, String(state.chimeEnabled));
+        chimeBtn.textContent = `🔔 Chime: ${state.chimeEnabled ? 'ON' : 'OFF'}`;
+        if (state.chimeEnabled) playKitchenChime();
+      });
+
+      const voiceLangSelect = document.getElementById('voice-lang-mode');
+      voiceLangSelect.value = state.voiceLangMode;
+      voiceLangSelect.addEventListener('change', e => {
+        state.voiceLangMode = e.target.value;
+        localStorage.setItem(STORAGE_KEY_VOICE_LANG, state.voiceLangMode);
+      });
+
+      document.getElementById('add-sample-order-btn').addEventListener('click', async () => {
+        const randomTable = TABLES[Math.floor(Math.random() * TABLES.length)];
+        const itemA = MENU_ITEMS[Math.floor(Math.random() * MENU_ITEMS.length)];
+        const itemB = MENU_ITEMS[(MENU_ITEMS.indexOf(itemA) + 2) % MENU_ITEMS.length];
+        const simOrder = {
+          id: `ORD-${Math.floor(200 + Math.random() * 799)}`,
+          tableNumber: randomTable,
+          status: 'Pending',
+          note: 'Serve freshly hot',
+          createdAt: Date.now(),
+          items: [
+            { id: itemA.id, name: itemA.name, nepali: itemA.nepali, price: itemA.price, qty: 1 },
+            { id: itemB.id, name: itemB.name, nepali: itemB.nepali, price: itemB.price, qty: 2 }
+          ]
+        };
+        await persistNewOrder(simOrder);
+        if (state.isKitchenUnlocked) {
+          announceNewOrder(simOrder, true);
         }
+      });
 
-        function placeOrder(customTable = activeTable, customNote = null) {
-            const cart = tableCarts[customTable];
-            if (!cart || cart.length === 0) {
-                showToast('कृपया पहिले मेनुबाट कम्तीमा एक परिकार छान्नुहोस्!', 'error');
-                return false;
-            }
+      document.getElementById('reset-demo-orders-btn').addEventListener('click', async () => {
+        const seed = getSeedOrders();
+        saveOrdersToLocal(seed);
+        applyIncomingOrders(seed);
+        showToast('Demo kitchen orders restored');
+      });
+    }
 
-            const noteInput = document.getElementById('order-note-input');
-            const noteText = customNote !== null ? customNote : (noteInput ? noteInput.value.trim() : '');
-            const totalAmount = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+    // Boot Application
+    resolveInitialTableFromURL();
+    renderCategoryTabs();
+    renderMenuSections();
+    renderCartUI();
+    bindEvents();
+    initOrderSync();
 
-            const newOrder = {
-                orderId: 'ORD-' + Math.floor(100 + Math.random() * 900),
-                table: customTable,
-                items: JSON.parse(JSON.stringify(cart)), // Deep copy
-                total: totalAmount,
-                note: noteText,
-                status: 'Pending',
-                time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-            };
-
-            kitchenOrders.unshift(newOrder);
-            tableCarts[customTable] = []; // Clear cart for that table
-
-            if (noteInput) noteInput.value = '';
-            closeCartModal();
-            renderMenu();
-            updateCartUI();
-            updateKitchenBadge();
-
-            showToast(`✅ Table ${customTable} को अर्डर (${newOrder.orderId}) किचेनमा पठाइयो!`, 'success');
-            return newOrder;
-        }
-
-        // ==================== 7. 5 TABLES UNIQUE QR CODE GENERATOR ====================
-        function generateAllTableQRs() {
-            const container = document.getElementById('qr-print-area');
-            container.innerHTML = '';
-
-            // Get base URL cleanly without existing query params
-            const baseUrl = window.location.href.split('?')[0];
-
-            for (let t = 1; t <= 5; t++) {
-                const tableUrl = `${baseUrl}?table=${t}`;
-                const card = document.createElement('div');
-                card.className = 'bg-white rounded-3xl p-5 shadow-md border-2 border-espresso-900/10 flex flex-col items-center text-center justify-between gap-3';
-
-                card.innerHTML = `
-                    <div class="w-full bg-espresso-900 text-cream-50 py-2 px-4 rounded-2xl">
-                        <span class="text-xs uppercase tracking-widest text-amber-400 font-bold">Himalayan Brew Cafe</span>
-                        <h3 class="text-lg font-extrabold">TABLE ${t} (टेबल ${toNepaliNum(t)})</h3>
-                    </div>
-
-                    <div class="p-3 bg-cream-50 rounded-2xl border-2 border-dashed border-amber-500 my-1">
-                        <div id="qrcode-table-${t}" class="flex items-center justify-center"></div>
-                    </div>
-
-                    <div class="space-y-1">
-                        <p class="text-xs font-bold text-espresso-900">मेनु हेर्न र अर्डर गर्न QR स्क्यान गर्नुहोस्</p>
-                        <p class="text-[10px] text-stone-500 break-all px-2">Link ID: ?table=${t}</p>
-                    </div>
-
-                    <div class="no-print w-full pt-2 flex gap-2">
-                        <button onclick="simulateQRScan(${t})" class="flex-1 bg-amber-500 hover:bg-amber-600 text-espresso-950 font-bold text-xs py-2.5 px-3 rounded-xl shadow transition flex items-center justify-center gap-1.5">
-                            <span>📲</span>
-                            <span>स्क्यान टेस्ट (Simulate Scan)</span>
-                        </button>
-                    </div>
-                `;
-
-                container.appendChild(card);
-
-                // Generate actual scannable QR code using QRCode.js
-                new QRCode(document.getElementById(`qrcode-table-${t}`), {
-                    text: tableUrl,
-                    width: 150,
-                    height: 150,
-                    colorDark: "#2c1810",
-                    colorLight: "#fdfbf7",
-                    correctLevel: QRCode.CorrectLevel.H
-                });
-            }
-        }
-
-        // ==================== 8. KITCHEN & OWNER DASHBOARD ====================
-        function updateKitchenBadge() {
-            const pendingCount = kitchenOrders.filter(o => o.status !== 'Served').length;
-            const badge = document.getElementById('kitchen-badge');
-            if (pendingCount > 0) {
-                badge.textContent = pendingCount;
-                badge.classList.remove('hidden');
-            } else {
-                badge.classList.add('hidden');
-            }
-        }
-
-        function renderKitchenDashboard() {
-            updateKitchenBadge();
-            const grid = document.getElementById('kitchen-tables-grid');
-
-            // Calculate total sales
-            const totalSales = kitchenOrders.reduce((sum, o) => sum + o.total, 0);
-            document.getElementById('total-sales-amount').textContent = `रु. ${totalSales}`;
-
-            // Render card for each of the 5 tables showing their active/past orders
-            let html = '';
-            for (let t = 1; t <= 5; t++) {
-                const ordersForTable = kitchenOrders.filter(o => o.table === t);
-                const tableBillTotal = ordersForTable.reduce((sum, o) => sum + o.total, 0);
-
-                html += `
-                <div class="bg-white rounded-2xl border border-cream-200 shadow-sm overflow-hidden flex flex-col">
-                    <div class="bg-espresso-800 text-cream-50 px-4 py-3 flex items-center justify-between">
-                        <div class="flex items-center gap-2">
-                            <span class="w-7 h-7 rounded-lg bg-amber-500 text-espresso-950 font-extrabold flex items-center justify-center text-sm">${t}</span>
-                            <span class="font-bold text-sm">Table ${t} (टेबल ${toNepaliNum(t)})</span>
-                        </div>
-                        <span class="text-xs font-bold bg-espresso-950 text-amber-400 px-2.5 py-1 rounded-lg">बिल: रु. ${tableBillTotal}</span>
-                    </div>
-
-                    <div class="p-3.5 flex-1 space-y-3 bg-cream-50/50">
-                        ${ordersForTable.length === 0 ? `
-                            <div class="text-center py-6 text-stone-400 text-xs">
-                                अहिले यो टेबलबाट कुनै अर्डर छैन
-                            </div>
-                        ` : ordersForTable.map(order => `
-                            <div class="bg-white p-3 rounded-xl border border-cream-200 shadow-sm space-y-2">
-                                <div class="flex items-center justify-between text-xs">
-                                    <span class="font-bold text-espresso-900">${order.orderId} • <span class="text-stone-500 font-normal">${order.time}</span></span>
-                                    <span class="px-2 py-0.5 rounded-full font-bold text-[10px] ${
-                                        order.status === 'Pending' ? 'bg-rose-100 text-rose-700' :
-                                        order.status === 'Preparing' ? 'bg-amber-100 text-amber-800' :
-                                        'bg-emerald-100 text-emerald-700'
-                                    }">${order.status}</span>
-                                </div>
-
-                                <ul class="text-xs text-espresso-800 space-y-1 border-y border-cream-100 py-1.5">
-                                    ${order.items.map(i => `
-                                        <li class="flex justify-between">
-                                            <span>• ${i.nameNe} <b class="text-amber-700">×${i.qty}</b></span>
-                                            <span>रु. ${i.price * i.qty}</span>
-                                        </li>
-                                    `).join('')}
-                                </ul>
-
-                                ${order.note ? `<p class="text-[11px] bg-amber-50 text-amber-900 px-2 py-1 rounded-lg">📝 नोट: ${order.note}</p>` : ''}
-
-                                <div class="flex items-center justify-between pt-1 gap-1.5">
-                                    <span class="font-extrabold text-xs text-espresso-900">जम्मा: रु. ${order.total}</span>
-                                    <div class="flex gap-1">
-                                        ${order.status === 'Pending' ? `
-                                            <button onclick="changeOrderStatus('${order.orderId}', 'Preparing')" class="bg-amber-500 hover:bg-amber-600 text-espresso-950 font-bold text-[11px] px-2.5 py-1 rounded-lg transition">पकाउन सुरु (Prepare)</button>
-                                        ` : ''}
-                                        ${order.status !== 'Served' ? `
-                                            <button onclick="changeOrderStatus('${order.orderId}', 'Served')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] px-2.5 py-1 rounded-lg transition">सर्फ भयो (Served)</button>
-                                        ` : `
-                                            <button onclick="clearTableOrders(${t})" class="bg-stone-200 hover:bg-stone-300 text-stone-700 font-semibold text-[11px] px-2.5 py-1 rounded-lg transition">बिल क्लियर (Clear)</button>
-                                        `}
-                                    </div>
-                                </div>
-                            </div>
-                        `).join('')}
-                    </div>
-                </div>
-                `;
-            }
-            grid.innerHTML = html;
-        }
-
-        function changeOrderStatus(orderId, newStatus) {
-            const order = kitchenOrders.find(o => o.orderId === orderId);
-            if (order) {
-                order.status = newStatus;
-                renderKitchenDashboard();
-                showToast(`अर्डर ${orderId} को अवस्था '${newStatus}' अपडेट गरियो`, 'info');
-            }
-        }
-
-        function clearTableOrders(tableNum) {
-            kitchenOrders = kitchenOrders.filter(o => o.table !== tableNum);
-            renderKitchenDashboard();
-            showToast(`Table ${tableNum} को हिसाब क्लियर गरियो`, 'success');
-        }
-
-        // ==================== 9. CAFE AI ASSISTANT (GEMINI API + SMART LOCAL PARSER) ====================
-        function toggleAIChat(forceOpen = null) {
-            const chatWin = document.getElementById('ai-chat-window');
-            if (forceOpen === true) {
-                chatWin.classList.remove('hidden');
-            } else if (forceOpen === false) {
-                chatWin.classList.add('hidden');
-            } else {
-                chatWin.classList.toggle('hidden');
-            }
-        }
-
-        function sendQuickAI(text) {
-            document.getElementById('ai-input').value = text;
-            handleAIChatSubmit(new Event('submit'));
-        }
-
-        async function handleAIChatSubmit(e) {
-            e.preventDefault();
-            const inputEl = document.getElementById('ai-input');
-            const userText = inputEl.value.trim();
-            if (!userText) return;
-
-            appendChatMessage('user', userText);
-            inputEl.value = '';
-
-            // Show typing indicator
-            const typingId = 'typing-' + Date.now();
-            appendChatMessage('ai', '<span class="italic text-stone-500">AI वेटर सोच्दै हुनुहुन्छ... ⏳</span>', typingId);
-
-            // 1. Check if user is trying to place/add an order directly via chat
-            const parsedOrderResult = parseNaturalLanguageOrder(userText);
-
-            if (parsedOrderResult.matchedItems.length > 0) {
-                const targetTbl = parsedOrderResult.detectedTable || activeTable;
-                if (targetTbl !== activeTable) {
-                    switchTable(targetTbl);
-                }
-
-                parsedOrderResult.matchedItems.forEach(entry => {
-                    updateItemQty(entry.item.id, entry.qty, targetTbl);
-                });
-
-                const summaryList = parsedOrderResult.matchedItems
-                    .map(e => `• <b>${e.item.nameNe}</b> × ${e.qty} (रु. ${e.item.price * e.qty})`)
-                    .join('<br>');
-
-                // Check if user said "confirm" or "order gar" to immediately send to kitchen
-                const isDirectConfirm = /confirm|send|पठाउ|कन्फर्म|order gar|अर्डर गर/i.test(userText);
-                let extraMsg = '';
-                if (isDirectConfirm) {
-                    const placed = placeOrder(targetTbl, 'AI Assistant मार्फत अर्डर गरिएको');
-                    if (placed) {
-                        extraMsg = `<br><br>✅ <b>तपाईंको अर्डर (${placed.orderId}) सिधै किचेनमा पठाइसकिएको छ!</b>`;
-                    }
-                } else {
-                    extraMsg = `<br><br>मैले यी परिकारहरू <b>Table ${targetTbl}</b> को कार्टमा थपिदिएको छु। तलको <b>"अर्डर हेर्नुहोस्"</b> बटन थिचेर किचेनमा पठाउनुहोस्!`;
-                }
-
-                removeChatMessage(typingId);
-                appendChatMessage('ai', `हस, <b>Table ${targetTbl}</b> को लागि:<br>${summaryList}${extraMsg}`);
-                return;
-            }
-
-            // 2. Otherwise call Gemini API for intelligent cafe conversation (with graceful offline fallback)
-            const aiReply = await askGeminiCafeAgent(userText);
-            removeChatMessage(typingId);
-            appendChatMessage('ai', aiReply);
-        }
-
-        // Smart NLP Order Extractor (understands e.g. "2 black coffee and 1 momo for table 3")
-        function parseNaturalLanguageOrder(text) {
-            const lower = text.toLowerCase();
-            let detectedTable = null;
-            const tableMatch = lower.match(/table\s*([1-5])|टेबल\s*([1-5१-५])/);
-            if (tableMatch) {
-                const rawNum = tableMatch[1] || tableMatch[2];
-                const nepMap = { '१': 1, '२': 2, '३': 3, '४': 4, '५': 5 };
-                detectedTable = nepMap[rawNum] || parseInt(rawNum);
-            }
-
-            // Check if user intends to order/add
-            const hasOrderIntent = /(order|add|want|give|bring|अर्डर|चाहियो|थप|ल्याउ|दिनु|गर|khanu|खाने)/i.test(lower) || /\d+\s*(black|coffee|tea|chiya|momo|burger|fries|latte|pastry|cake|कफी|चिया|मम|बर्गर)/i.test(lower);
-
-            const matchedItems = [];
-            if (hasOrderIntent) {
-                MENU_ITEMS.forEach(item => {
-                    for (const kw of item.keywords) {
-                        if (lower.includes(kw)) {
-                            // Try to find quantity right before keyword
-                            const qtyRegex = new RegExp(`(\\d+|एक|दुई|तीन|चार|पाँच)\\s*(?:cup|cups|plate|plates|pcs|वटा|कप|प्लेट)?\\s*${kw}`, 'i');
-                            const qMatch = lower.match(qtyRegex);
-                            let qty = 1;
-                            if (qMatch) {
-                                const wordToNum = { 'एक': 1, 'दुई': 2, 'तीन': 3, 'चार': 4, 'पाँच': 5 };
-                                qty = wordToNum[qMatch[1]] || parseInt(qMatch[1]) || 1;
-                            }
-                            if (!matchedItems.some(m => m.item.id === item.id)) {
-                                matchedItems.push({ item, qty });
-                            }
-                            break;
-                        }
-                    }
-                });
-            }
-
-            return { detectedTable, matchedItems };
-        }
-
-        // Call Gemini API with exponential backoff and smart local fallback
-        async function askGeminiCafeAgent(userPrompt) {
-            const apiKey = ""; // Canvas runtime injects key automatically when empty
-            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-
-            const menuContext = MENU_ITEMS.map(m => `${m.nameNe} (${m.nameEn}): Rs.${m.price} - ${m.desc} [${m.spicy ? 'Spicy' : 'Mild'}]`).join('\n');
-            const systemInstruction = `You are a warm, polite, and helpful Nepali & English Cafe AI Waiter at 'Himalayan Brew Cafe'.
-Current active customer is at Table ${activeTable} (out of 5 tables: Table 1 to Table 5).
-Here is our exact cafe menu with prices in NPR (रु.):
-${menuContext}
-
-Rules:
-- Reply concisely in friendly Nepali (mixed with common English food terms) unless the user writes purely in English.
-- Recommend items from our menu accurately with prices.
-- Remind them they can say things like "2 masala tea and 1 chicken momo अर्डर गर" to add directly to their Table ${activeTable} cart.`;
-
-            const payload = {
-                contents: [{ parts: [{ text: userPrompt }] }],
-                systemInstruction: { parts: [{ text: systemInstruction }] }
-            };
-
-            const delays = [1000, 2000, 4000];
-            for (let attempt = 0; attempt <= delays.length; attempt++) {
-                try {
-                    const response = await fetch(apiUrl, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(payload)
-                    });
-
-                    if (response.ok) {
-                        const data = await response.json();
-                        const replyText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-                        if (replyText) {
-                            return replyText.replace(/\*\*(.*?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
-                        }
-                    }
-                } catch (err) {
-                    // Retry silently on network/throttle issues
-                }
-                if (attempt < delays.length) {
-                    await new Promise(res => setTimeout(res, delays[attempt]));
-                }
-            }
-
-            // Fallback intelligent response if offline / no API key outside Canvas
-            return getOfflineFallbackReply(userPrompt);
-        }
-
-        function getOfflineFallbackReply(prompt) {
-            const p = prompt.toLowerCase();
-            if (p.includes('स्पेशल') || p.includes('special') || p.includes('recommend')) {
-                return `आज हाम्रो <b>Himalayan Brew Cafe</b> को स्पेशलमा <b>चिकेन म:म (रु. 250)</b> र <b>नेपाली मसला चिया (रु. 90)</b> एकदमै लोकप्रिय छ! अर्डर गर्न <i>"1 chicken momo अर्डर गर"</i> लेख्नुहोस्।`;
-            }
-            if (p.includes('पिरो') || p.includes('spicy')) {
-                return `पिरो मन पराउनुहुन्छ भने <b>चिकेन म:म (रु. 250)</b> र <b>Peri-Peri French Fries (रु. 190)</b> बेस्ट छ। पिरो नचाहने हो भने <b>भेज पनिर म:म (रु. 210)</b> वा <b>क्रन्ची बर्गर (रु. 340)</b> रोज्न सक्नुहुन्छ।`;
-            }
-            if (p.includes('चिसो') || p.includes('cold')) {
-                return `चिसो पेयमा हामीसँग <b>Caramel Iced Latte (रु. 260)</b> र <b>Lemon & Peach Iced Tea (रु. 180)</b> उपलब्ध छ।`;
-            }
-            return `तपाईं अहिले <b>Table ${activeTable}</b> मा हुनुहुन्छ। मेनुबाट कुनै पनि परिकार अर्डर गर्न सिधै नाम र संख्या लेख्नुहोस्, जस्तै: <i>"2 black coffee र 1 burger अर्डर गर"</i>।`;
-        }
-
-        function appendChatMessage(sender, htmlContent, id = null) {
-            const box = document.getElementById('ai-messages');
-            const msgDiv = document.createElement('div');
-            if (id) msgDiv.id = id;
-
-            if (sender === 'user') {
-                msgDiv.className = 'bg-espresso-900 text-cream-50 p-3 rounded-2xl rounded-tr-none ml-8 shadow-sm text-right';
-            } else {
-                msgDiv.className = 'bg-cream-100 border border-cream-200 text-espresso-900 p-3 rounded-2xl rounded-tl-none mr-6 shadow-sm';
-            }
-            msgDiv.innerHTML = htmlContent;
-            box.appendChild(msgDiv);
-            box.scrollTop = box.scrollHeight;
-        }
-
-        function removeChatMessage(id) {
-            const el = document.getElementById(id);
-            if (el) el.remove();
-        }
-
-        // ==================== 10. HELPERS & TOAST NOTIFICATIONS ====================
-        function toNepaliNum(num) {
-            const map = { '1': '१', '2': '२', '3': '३', '4': '४', '5': '५' };
-            return map[String(num)] || num;
-        }
-
-        function showToast(message, type = 'info') {
-            const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-            const bgClass = type === 'success' ? 'bg-emerald-700 border-emerald-500' :
-                            type === 'error' ? 'bg-rose-700 border-rose-500' :
-                            'bg-espresso-900 border-amber-500';
-
-            toast.className = `${bgClass} text-white text-xs sm:text-sm font-semibold px-4 py-3 rounded-2xl shadow-xl border pointer-events-auto transition-all duration-300`;
-            toast.textContent = message;
-            container.appendChild(toast);
-
-            setTimeout(() => {
-                toast.classList.add('opacity-0', 'translate-y-2');
-                setTimeout(() => toast.remove(), 300);
-            }, 3000);
-        }
-    </script>
+    if (new URLSearchParams(window.location.search).get('staff') === '1') {
+      openPinModal();
+    }
+  </script>
 </body>
 </html>
